@@ -27,6 +27,8 @@ data class PaperScene(
     val logoBox: Boolean = false,
     val stamp: Boolean = false,
     val header: Boolean = false,
+    val headerText: Boolean = false,
+    val yellowBox: Boolean = false,
     val noise: Int = 3,
     val fill: Float = 0.7f,
 ) {
@@ -64,7 +66,9 @@ data class PaperScene(
         val c = Canvas(s)
         c.drawColor(Color.rgb(paper, paper, paper))
         val ink = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(40, 40, 40); textSize = 5f * PX }
-        if (header) c.drawRect(0f, 0f, 210f * PX, 45f * PX, Paint().apply { color = Color.rgb(15, 48, 74) })
+        if (header) c.drawRect(0f, 0f, 210f * PX, (if (headerText) 22f else 45f) * PX, Paint().apply { color = Color.rgb(15, 48, 74) })
+        if (headerText) c.drawText("Stadtwerke Musterhausen", 15f * PX, 13f * PX, Paint(ink).apply { color = Color.WHITE; textSize = 8f * PX; isFakeBoldText = true })
+        if (yellowBox) c.drawRect(30f * PX, 245f * PX, 110f * PX, 285f * PX, Paint().apply { color = Color.rgb(235, 215, 110) })
         if (text) {
             c.drawText("Musteramt Beispielstadt", 20f * PX, 55f * PX, ink)
             for (line in 0 until 18) c.drawText("Sehr geehrte Damen und Herren, dies ist Zeile $line des Briefes.", 20f * PX, (95f + line * 8) * PX, ink)

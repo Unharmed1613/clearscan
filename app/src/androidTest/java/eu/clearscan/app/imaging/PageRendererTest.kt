@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Matrix
 import androidx.exifinterface.media.ExifInterface
 import androidx.test.platform.app.InstrumentationRegistry
+import eu.clearscan.app.core.geometry.Corner
 import eu.clearscan.app.core.geometry.PageFormat
 import eu.clearscan.app.core.geometry.Quad
 import eu.clearscan.app.core.pdf.PageImage
@@ -102,6 +103,37 @@ class PageRendererTest {
             val tones = renderer.render(file, page.copy(filter = filter)).bitmap().tones(0.2f, 0.02f, 0.8f, 0.12f)
             assertTrue("$filter ${tones[tones.size / 2]}", tones[tones.size / 2] < 120)
         }
+    }
+
+    @Test fun darkHeaderHasNoPatchAroundItsText() {
+        for (shadow in listOf(false, true)) {
+            val (file, page) = photo(PaperScene(130, header = true, headerText = true, shadow = shadow))
+            val result = renderer.render(file, page).bitmap()
+            // Right below the text, against the same strip far from it.
+            fun tone(left: Float) = result.tones(left, 0.055f, left + 0.15f, 0.067f).let { it[it.size / 2] }
+            assertTrue("shadow $shadow: ${tone(0.15f)} ${tone(0.8f)}", abs(tone(0.15f) - tone(0.8f)) <= 15)
+        }
+    }
+
+    @Test fun lightColouredAreaKeepsItsColour() {
+        val (file, page) = photo(PaperScene(60, yellowBox = true, shadow = true))
+        val result = renderer.render(file, page).bitmap()
+        val p = result.getPixel((70f / 210 * result.width).toInt(), (265f / 297 * result.height).toInt())
+        assertTrue("${Color.red(p)} ${Color.green(p)} ${Color.blue(p)}", Color.red(p) - Color.blue(p) >= 60)
+    }
+
+    @Test fun noTableAtTheEdges() {
+        val (file, page) = photo(PaperScene(20, text = false, rotate = 2f), 3000, 4000)
+        // The corners are never perfect: 3 pixels too far out on every side.
+        val q = page.quad
+        val loose = Quad(
+            Corner(q.topLeft.x - 0.001f, q.topLeft.y - 0.00075f), Corner(q.topRight.x + 0.001f, q.topRight.y - 0.00075f),
+            Corner(q.bottomRight.x + 0.001f, q.bottomRight.y + 0.00075f), Corner(q.bottomLeft.x - 0.001f, q.bottomLeft.y + 0.00075f),
+        )
+        val result = renderer.render(file, page.copy(quad = loose)).bitmap()
+        val w = result.width; val h = result.height
+        val edge = (0 until h).flatMap { listOf(result.getPixel(0, it), result.getPixel(w - 1, it)) } + (0 until w).flatMap { listOf(result.getPixel(it, 0), result.getPixel(it, h - 1)) }
+        assertTrue("${edge.map(::luma).min()}", edge.map(::luma).min() > 200)
     }
 
     @Test fun blackWhiteIsBilevel() {

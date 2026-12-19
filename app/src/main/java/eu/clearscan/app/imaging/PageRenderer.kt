@@ -100,7 +100,10 @@ class PageRenderer {
             val needed = max(page.width, page.height) * max(w / paperWidth, h / paperHeight)
             val source = read(photo, needed.roundToInt(), color = true).owned()
             val from = MatOfPoint2f(*page.quad.corners.map { Point(it.x.toDouble() * source.cols(), it.y.toDouble() * source.rows()) }.toTypedArray()).owned()
-            val to = MatOfPoint2f(Point(0.0, 0.0), Point(w, 0.0), Point(w, h), Point(0.0, h)).owned()
+            // The outermost strip falls off the page, so a corner that is slightly off does not leave a line of table.
+            val dx = w * TRIM
+            val dy = h * TRIM
+            val to = MatOfPoint2f(Point(-dx, -dy), Point(w + dx, -dy), Point(w + dx, h + dy), Point(-dx, h + dy)).owned()
             val flat = mat()
             Imgproc.warpPerspective(source, flat, Imgproc.getPerspectiveTransform(from, to).owned(), Size(w, h), Imgproc.INTER_LINEAR, Core.BORDER_REPLICATE)
             source.release()
@@ -172,6 +175,9 @@ class PageRenderer {
     private companion object {
         const val DPI = 200f
         const val MM_PER_INCH = 25.4f
+
+        /** Share of the width and height cut off on each side, about half a millimetre on A4. */
+        const val TRIM = 0.0025
         const val MAX_BYTES = 1_000_000
         val QUALITIES = listOf(85, 75, 65, 50, 35)
     }
