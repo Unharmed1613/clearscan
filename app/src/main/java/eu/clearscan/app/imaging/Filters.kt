@@ -31,10 +31,10 @@ internal object Filters {
             Imgproc.medianBlur(small, small, 21)
             val channels = mutableListOf<Mat>()
             Core.split(small, channels)
-            channels.forEach { channel ->
-                channel.owned()
-                Core.max(channel, Scalar(brightTone(channel) * 0.5), channel)
-            }
+            channels.forEach { it.owned() }
+            val tones = channels.map(::brightTone)
+            // The second limit keeps a strongly coloured sheet coloured: only a mild tint is evened out.
+            channels.forEachIndexed { i, channel -> Core.max(channel, Scalar(maxOf(tones[i] * 0.5, tones.max() * 0.4)), channel) }
             Core.merge(channels, small)
             val background = mat()
             Imgproc.resize(small, background, page.size(), 0.0, 0.0, Imgproc.INTER_LINEAR)
