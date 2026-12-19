@@ -15,10 +15,13 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Clearscan"
         tools:targetApi="31">
+        <!-- Portrait on phones: on its side the photo would be too small to place corners. Large screens ignore this. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
