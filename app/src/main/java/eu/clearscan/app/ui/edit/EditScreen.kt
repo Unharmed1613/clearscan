@@ -1,0 +1,183 @@
+package eu.clearscan.app.ui.edit
+
+import android.content.ActivityNotFoundException
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.clearscan.app.R
+import eu.clearscan.app.core.geometry.Quad
+import eu.clearscan.app.core.name.defaultName
+import eu.clearscan.app.draft.DraftPage
+import java.time.LocalDate
+
+class EditActions(
+    val back: () -> Unit = {},
+    val open: (id: String) -> Unit = {},
+    val update: (DraftPage) -> Unit = {},
+    val delete: (DraftPage) -> Unit = {},
+    val addPage: () -> Unit = {},
+    val save: () -> Unit = {},
+)
+
+@Composable
+fun EditRoute(model: EditViewModel, pages: List<DraftPage>, pageId: String, open: (String) -> Unit, toCamera: () -> Unit) {
+    val saving by model.saving.collectAsStateWithLifecycle()
+    var noPicker by remember { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { target ->
+        // Cancelled: the draft simply stays open.
+        if (target != null) model.save(target)
+    }
+    val word = stringResource(R.string.letter)
+    EditScreen(
+        pages, pageId, model::image, saving,
+        EditActions(
+            back = toCamera,
+            open = open,
+            update = model::update,
+            delete = { page ->
+                val i = pages.indexOf(page)
+                val next = pages.getOrNull(i + 1) ?: pages.getOrNull(i - 1)
+                model.remove(page)
+                if (next != null) open(next.id) else toCamera()
+            },
+            addPage = toCamera,
+            save = {
+                try {
+                    picker.launch(defaultName(LocalDate.now(), word) + ".pdf")
+                } catch (_: ActivityNotFoundException) {
+                    noPicker = true
+                }
+            },
+        ),
+    )
+    if (noPicker) AlertDialog(
+        onDismissRequest = { noPicker = false },
+        confirmButton = { TextButton({ noPicker = false }) { Text(stringResource(android.R.string.ok)) } },
+        text = { Text(stringResource(R.string.no_picker)) },
+    )
+}
+
+@Composable
+fun EditScreen(
+    pages: List<DraftPage>,
+    pageId: String,
+    load: suspend (DraftPage) -> ImageBitmap?,
+    saving: Pair<Int, Int>?,
+    actions: EditActions,
+) {
+    val index = pages.indexOfFirst { it.id == pageId }
+    val page = pages.getOrNull(index) ?: return
+    val enabled = saving == null
+    var deleting by remember { mutableStateOf(false) }
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).safeDrawingPadding()) {
+            Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Tool(R.drawable.ic_back, R.string.back, enabled, actions.back)
+                Row(Modifier.weight(1f), Arrangement.Center, Alignment.CenterVertically) {
+                    if (pages.size > 1) Tool(R.drawable.ic_previous, R.string.previous_page, enabled && index > 0) { actions.open(pages[index - 1].id) }
+                    Text(stringResource(R.string.page_of, index + 1, pages.size), style = MaterialTheme.typography.titleMedium)
+                    if (pages.size > 1) Tool(R.drawable.ic_next, R.string.next_page, enabled && index < pages.lastIndex) { actions.open(pages[index + 1].id) }
+                }
+                Tool(R.drawable.ic_delete, R.string.delete_page, enabled) { deleting = true }
+            }
+            Photo(page, load, enabled, actions.update, Modifier.weight(1f).fillMaxWidth())
+            Text(
+                stringResource(if (page.quad == Quad.FULL) R.string.no_edge_hint else R.string.corners_hint),
+                Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+            )
+            if (saving == null) {
+                TextButton(
+                    { actions.update(page.copy(rotation = (page.rotation + 90) % 360)) },
+                    Modifier.align(Alignment.CenterHorizontally).heightIn(min = 48.dp),
+                ) {
+                    Icon(painterResource(R.drawable.ic_rotate), null, Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.rotate))
+                }
+            } else {
+                val (done, total) = saving
+                Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 24.dp), Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.saving_page, minOf(done + 1, total), total), style = MaterialTheme.typography.bodyMedium)
+                    LinearProgressIndicator({ done.toFloat() / total.coerceAtLeast(1) }, Modifier.fillMaxWidth())
+                }
+            }
+            Row(Modifier.fillMaxWidth().padding(16.dp), Arrangement.spacedBy(12.dp)) {
+                OutlinedButton(actions.addPage, Modifier.weight(1f).heightIn(min = 52.dp), enabled) { Text(stringResource(R.string.add_page)) }
+                Button(actions.save, Modifier.weight(1f).heightIn(min = 52.dp), enabled) { Text(stringResource(R.string.save_pdf)) }
+            }
+        }
+    }
+    if (deleting) AlertDialog(
+        onDismissRequest = { deleting = false },
+        confirmButton = { TextButton({ deleting = false; actions.delete(page) }) { Text(stringResource(R.string.delete)) } },
+        dismissButton = { TextButton({ deleting = false }) { Text(stringResource(R.string.cancel)) } },
+        text = { Text(stringResource(R.string.delete_page_question)) },
+    )
+}
+
+private class Loaded(val photo: String, val rotation: Int, val image: ImageBitmap?)
+
+@Composable
+private fun Photo(page: DraftPage, load: suspend (DraftPage) -> ImageBitmap?, enabled: Boolean, update: (DraftPage) -> Unit, modifier: Modifier) {
+    val loaded by produceState<Loaded?>(null, page.photo, page.rotation) { value = Loaded(page.photo, page.rotation, load(page)) }
+    Box(modifier, Alignment.Center) {
+        // Right after a change the old picture is still there; corners of the new page must not be drawn on it.
+        val shown = loaded?.takeIf { it.photo == page.photo && it.rotation == page.rotation }
+        when {
+            shown == null -> CircularProgressIndicator()
+            shown.image == null -> Text(stringResource(R.string.photo_unreadable), Modifier.padding(32.dp), textAlign = TextAlign.Center)
+            else -> CornerEditor(
+                shown.image,
+                page.quad.rotated(page.rotation),
+                { update(page.copy(quad = it.rotated((360 - page.rotation) % 360))) },
+                Modifier.fillMaxSize(),
+                enabled,
+            )
+        }
+    }
+}
+
+@Composable
+private fun Tool(icon: Int, label: Int, enabled: Boolean, onClick: () -> Unit) =
+    IconButton(onClick, enabled = enabled) { Icon(painterResource(icon), stringResource(label)) }

@@ -1,4 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">clearscan</string>
+
+    <!-- Word in the suggested file name: "2026-12-19 Letter" -->
+    <string name="letter">Letter</string>
+
+    <string name="take_photo">Take photo</string>
+    <string name="flash_auto">Flash: automatic</string>
+    <string name="flash_on">Flash: on</string>
+    <string name="flash_off">Flash: off</string>
+    <plurals name="pages">
+        <item quantity="one">%d page</item>
+        <item quantity="other">%d pages</item>
+    </plurals>
+    <string name="photo_failed">The photo could not be taken. Try again.</string>
+
+    <string name="permission_title">clearscan needs the camera</string>
+    <string name="permission_text">Without camera access, the app cannot photograph your letters. The photos stay on this phone.</string>
+    <string name="permission_button">Allow camera access</string>
+    <string name="camera_failed_title">The camera is not available</string>
+    <string name="camera_failed_text">Another app may be using it. Close that app and try again.</string>
+    <string name="try_again">Try again</string>
+
+    <string name="back">Back to the camera</string>
+    <string name="page_of">Page %1$d of %2$d</string>
+    <string name="previous_page">Previous page</string>
+    <string name="next_page">Next page</string>
+    <string name="corners_description">Photo with four corners you can drag</string>
+    <string name="corners_hint">Drag a corner if it is not exactly on the paper.</string>
+    <string name="no_edge_hint">No paper edge found. Drag the corners onto the letter.</string>
+    <string name="photo_unreadable">This photo cannot be opened. Delete the page and take it again.</string>
+    <string name="rotate">Rotate</string>
+    <string name="add_page">+ Page</string>
+    <string name="save_pdf">Save PDF</string>
+    <string name="delete_page">Delete page</string>
+    <string name="delete_page_question">Delete this page?</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="saving_page">Saving page %1$d of %2$d</string>
+    <string name="saved">PDF saved</string>
+    <string name="no_space">Not enough storage. Free up some space and save again. Your scan is still here.</string>
+    <string name="save_failed">The PDF could not be saved. Try again or choose another location. Your scan is still here.</string>
+    <string name="no_picker">This phone has no file app, so there is no place to save to. Enable the Files app in the system settings.</string>
+
+    <string name="resume_title">Continue your last scan?</string>
+    <plurals name="resume_text">
+        <item quantity="one">%d page has not been saved yet.</item>
+        <item quantity="other">%d pages have not been saved yet.</item>
+    </plurals>
+    <string name="resume_continue">Continue</string>
+    <string name="resume_discard">Discard</string>
 </resources>

@@ -30,6 +30,14 @@ data class Quad(val topLeft: Corner, val topRight: Corner, val bottomRight: Corn
         return of(c).takeIf { it.isValid() } ?: this
     }
 
+    /** The same sheet after the image has been turned clockwise by [degrees] (0, 90, 180 or 270). */
+    fun rotated(degrees: Int): Quad = when (degrees) {
+        90 -> of(listOf(bottomLeft, topLeft, topRight, bottomRight).map { Corner(1 - it.y, it.x) })
+        180 -> of(listOf(bottomRight, bottomLeft, topLeft, topRight).map { Corner(1 - it.x, 1 - it.y) })
+        270 -> of(listOf(topRight, bottomRight, bottomLeft, topLeft).map { Corner(it.y, 1 - it.x) })
+        else -> this
+    }
+
     private fun area(): Float {
         val c = corners
         return c.indices.sumOf { i -> val a = c[i]; val b = c[(i + 1) % 4]; (a.x * b.y - b.x * a.y).toDouble() }.toFloat() / 2

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="letter">Brief</string>
+
+    <string name="take_photo">Foto aufnehmen</string>
+    <string name="flash_auto">Blitz: automatisch</string>
+    <string name="flash_on">Blitz: an</string>
+    <string name="flash_off">Blitz: aus</string>
+    <plurals name="pages">
+        <item quantity="one">%d Seite</item>
+        <item quantity="other">%d Seiten</item>
+    </plurals>
+    <string name="photo_failed">Das Foto hat nicht geklappt. Versuche es noch einmal.</string>
+
+    <string name="permission_title">clearscan braucht die Kamera</string>
+    <string name="permission_text">Ohne Kamerazugriff kann die App deine Briefe nicht fotografieren. Die Fotos bleiben auf diesem Handy.</string>
+    <string name="permission_button">Kamerazugriff erlauben</string>
+    <string name="camera_failed_title">Die Kamera ist nicht verfügbar</string>
+    <string name="camera_failed_text">Vielleicht benutzt sie gerade eine andere App. Schließe diese App und versuche es noch einmal.</string>
+    <string name="try_again">Erneut versuchen</string>
+
+    <string name="back">Zurück zur Kamera</string>
+    <string name="page_of">Seite %1$d von %2$d</string>
+    <string name="previous_page">Vorherige Seite</string>
+    <string name="next_page">Nächste Seite</string>
+    <string name="corners_description">Foto mit vier verschiebbaren Ecken</string>
+    <string name="corners_hint">Ziehe eine Ecke, wenn sie nicht genau auf dem Papier liegt.</string>
+    <string name="no_edge_hint">Kein Papierrand gefunden. Ziehe die Ecken auf den Brief.</string>
+    <string name="photo_unreadable">Dieses Foto lässt sich nicht öffnen. Lösche die Seite und nimm sie neu auf.</string>
+    <string name="rotate">Drehen</string>
+    <string name="add_page">+ Seite</string>
+    <string name="save_pdf">PDF speichern</string>
+    <string name="delete_page">Seite löschen</string>
+    <string name="delete_page_question">Diese Seite löschen?</string>
+    <string name="delete">Löschen</string>
+    <string name="cancel">Abbrechen</string>
+
+    <string name="saving_page">Seite %1$d von %2$d wird gespeichert</string>
+    <string name="saved">PDF gespeichert</string>
+    <string name="no_space">Nicht genug Speicherplatz. Schaffe Platz und speichere noch einmal. Dein Scan ist noch da.</string>
+    <string name="save_failed">Die PDF konnte nicht gespeichert werden. Versuche es noch einmal oder wähle einen anderen Ort. Dein Scan ist noch da.</string>
+    <string name="no_picker">Auf diesem Handy fehlt die Dateien-App, deshalb gibt es keinen Speicherort. Aktiviere sie in den Systemeinstellungen.</string>
+
+    <string name="resume_title">Letzten Scan weiterführen?</string>
+    <plurals name="resume_text">
+        <item quantity="one">%d Seite ist noch nicht gespeichert.</item>
+        <item quantity="other">%d Seiten sind noch nicht gespeichert.</item>
+    </plurals>
+    <string name="resume_continue">Weitermachen</string>
+    <string name="resume_discard">Verwerfen</string>
+</resources>
