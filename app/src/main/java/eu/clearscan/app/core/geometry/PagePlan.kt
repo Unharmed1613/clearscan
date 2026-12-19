@@ -1,0 +1,36 @@
+package eu.clearscan.app.core.geometry
+
+import kotlin.math.abs
+
+enum class PageFormat { A4, ORIGINAL }
+
+data class MmRect(val left: Float, val top: Float, val width: Float, val height: Float)
+
+/** Page size and where the paper sits on it, in millimetres from the top left. */
+data class PagePlan(val widthMm: Float, val heightMm: Float, val image: MmRect, val suggestOriginal: Boolean)
+
+private const val SHORT_MM = 210f
+private const val LONG_MM = 297f
+
+/** Paper this close to A4 is A4; the rest is measuring error. */
+private const val A4_TOLERANCE = 0.06f
+
+/** [ratio] is width / height of the paper. */
+fun planPage(format: PageFormat, ratio: Float): PagePlan {
+    val landscape = ratio > 1f
+    if (format == PageFormat.ORIGINAL) {
+        val width = if (landscape) LONG_MM else LONG_MM * ratio
+        val height = if (landscape) LONG_MM / ratio else LONG_MM
+        return PagePlan(width, height, MmRect(0f, 0f, width, height), suggestOriginal = false)
+    }
+    val pageWidth = if (landscape) LONG_MM else SHORT_MM
+    val pageHeight = if (landscape) SHORT_MM else LONG_MM
+    val upright = if (landscape) 1f / ratio else ratio
+    if (abs(upright / (SHORT_MM / LONG_MM) - 1f) <= A4_TOLERANCE) {
+        return PagePlan(pageWidth, pageHeight, MmRect(0f, 0f, pageWidth, pageHeight), suggestOriginal = false)
+    }
+    val width = minOf(pageWidth, pageHeight * ratio)
+    val height = minOf(pageHeight, pageWidth / ratio)
+    val image = MmRect((pageWidth - width) / 2, (pageHeight - height) / 2, width, height)
+    return PagePlan(pageWidth, pageHeight, image, suggestOriginal = true)
+}
