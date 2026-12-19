@@ -42,6 +42,7 @@
     <string name="saved">PDF saved</string>
     <string name="no_space">Not enough storage. Free up some space and save again. Your scan is still here.</string>
     <string name="save_failed">The PDF could not be saved. Try again or choose another location. Your scan is still here.</string>
+    <string name="storage_failed">The change could not be stored. Free up some space and try again.</string>
     <string name="no_picker">This phone has no file app, so there is no place to save to. Enable the Files app in the system settings.</string>
 
     <string name="resume_title">Continue your last scan?</string>

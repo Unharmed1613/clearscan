@@ -2,6 +2,8 @@ package eu.clearscan.app.draft
 
 import eu.clearscan.app.core.geometry.Corner
 import eu.clearscan.app.core.geometry.Quad
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -23,10 +25,17 @@ class DraftStoreTest {
         val a = page(store, "a"); val b = page(store, "b")
         store.add(a); store.add(b)
         val turned = a.copy(rotation = 90, quad = Quad.FULL.moved(0, Corner(0.1f, 0.2f)))
-        store.update(turned)
+        store.update("a") { turned }
         val again = DraftStore(dir)
         assertEquals(listOf(turned, b), again.pages.value)
         assertEquals("b", again.photoFile(b).readText())
+    }
+
+    @Test fun editsBuildOnEachOther() = runTest {
+        val store = DraftStore(dir)
+        store.add(page(store, "a"))
+        List(4) { async { store.update("a") { it.copy(rotation = it.rotation + 90) } } }.awaitAll()
+        assertEquals(360, store.pages.value.single().rotation)
     }
 
     @Test fun moveChangesTheOrder() = runTest {

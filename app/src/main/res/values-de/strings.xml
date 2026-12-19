@@ -39,6 +39,7 @@
     <string name="saved">PDF gespeichert</string>
     <string name="no_space">Nicht genug Speicherplatz. Schaffe Platz und speichere noch einmal. Dein Scan ist noch da.</string>
     <string name="save_failed">Die PDF konnte nicht gespeichert werden. Versuche es noch einmal oder wähle einen anderen Ort. Dein Scan ist noch da.</string>
+    <string name="storage_failed">Die Änderung ließ sich nicht speichern. Schaffe Platz und versuche es noch einmal.</string>
     <string name="no_picker">Auf diesem Handy fehlt die Dateien-App, deshalb gibt es keinen Speicherort. Aktiviere sie in den Systemeinstellungen.</string>
 
     <string name="resume_title">Letzten Scan weiterführen?</string>

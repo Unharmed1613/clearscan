@@ -51,7 +51,8 @@ import java.time.LocalDate
 class EditActions(
     val back: () -> Unit = {},
     val open: (id: String) -> Unit = {},
-    val update: (DraftPage) -> Unit = {},
+    val rotate: (DraftPage) -> Unit = {},
+    val setCorners: (DraftPage, Quad) -> Unit = { _, _ -> },
     val delete: (DraftPage) -> Unit = {},
     val addPage: () -> Unit = {},
     val save: () -> Unit = {},
@@ -71,7 +72,8 @@ fun EditRoute(model: EditViewModel, pages: List<DraftPage>, pageId: String, open
         EditActions(
             back = toCamera,
             open = open,
-            update = model::update,
+            rotate = model::rotate,
+            setCorners = model::setCorners,
             delete = { page ->
                 val i = pages.indexOf(page)
                 val next = pages.getOrNull(i + 1) ?: pages.getOrNull(i - 1)
@@ -118,7 +120,7 @@ fun EditScreen(
                 }
                 Tool(R.drawable.ic_delete, R.string.delete_page, enabled) { deleting = true }
             }
-            Photo(page, load, enabled, actions.update, Modifier.weight(1f).fillMaxWidth())
+            Photo(page, load, enabled, actions.setCorners, Modifier.weight(1f).fillMaxWidth())
             Text(
                 stringResource(if (page.quad == Quad.FULL) R.string.no_edge_hint else R.string.corners_hint),
                 Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
@@ -128,7 +130,7 @@ fun EditScreen(
             )
             if (saving == null) {
                 TextButton(
-                    { actions.update(page.copy(rotation = (page.rotation + 90) % 360)) },
+                    { actions.rotate(page) },
                     Modifier.align(Alignment.CenterHorizontally).heightIn(min = 48.dp),
                 ) {
                     Icon(painterResource(R.drawable.ic_rotate), null, Modifier.size(20.dp))
@@ -159,7 +161,7 @@ fun EditScreen(
 private class Loaded(val photo: String, val rotation: Int, val image: ImageBitmap?)
 
 @Composable
-private fun Photo(page: DraftPage, load: suspend (DraftPage) -> ImageBitmap?, enabled: Boolean, update: (DraftPage) -> Unit, modifier: Modifier) {
+private fun Photo(page: DraftPage, load: suspend (DraftPage) -> ImageBitmap?, enabled: Boolean, setCorners: (DraftPage, Quad) -> Unit, modifier: Modifier) {
     val loaded by produceState<Loaded?>(null, page.photo, page.rotation) { value = Loaded(page.photo, page.rotation, load(page)) }
     Box(modifier, Alignment.Center) {
         // Right after a change the old picture is still there; corners of the new page must not be drawn on it.
@@ -170,7 +172,7 @@ private fun Photo(page: DraftPage, load: suspend (DraftPage) -> ImageBitmap?, en
             else -> CornerEditor(
                 shown.image,
                 page.quad.rotated(page.rotation),
-                { update(page.copy(quad = it.rotated((360 - page.rotation) % 360))) },
+                { setCorners(page, it.rotated((360 - page.rotation) % 360)) },
                 Modifier.fillMaxSize(),
                 enabled,
             )

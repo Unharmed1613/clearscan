@@ -21,7 +21,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,7 +36,6 @@ import eu.clearscan.app.ui.camera.CameraViewModel
 import eu.clearscan.app.ui.edit.EditRoute
 import eu.clearscan.app.ui.edit.EditViewModel
 import eu.clearscan.app.ui.theme.ClearscanTheme
-import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -64,9 +62,9 @@ private fun App(graph: Graph, showBars: (onCamera: Boolean) -> Unit) {
     // The page being checked; null is the camera.
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     // If the system restored the page the user was on, there is nothing to ask.
-    var askAboutDraft by remember { mutableStateOf(graph.draftFromLastRun && editing == null) }
+    var askAboutDraft by remember { mutableStateOf(graph.draftFromLastRun && editing == null && pages.isNotEmpty()) }
+    LaunchedEffect(Unit) { if (!askAboutDraft) graph.draftFromLastRun = false }
     val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) { camera.added.collect { editing = it } }
     LaunchedEffect(Unit) { camera.problem.collect { snackbar.showSnackbar(context.getString(R.string.photo_failed)) } }
@@ -97,7 +95,7 @@ private fun App(graph: Graph, showBars: (onCamera: Boolean) -> Unit) {
             title = { Text(stringResource(R.string.resume_title)) },
             text = { Text(pluralStringResource(R.plurals.resume_text, pages.size, pages.size)) },
             confirmButton = { TextButton({ editing = pages.lastOrNull()?.id; answered() }) { Text(stringResource(R.string.resume_continue)) } },
-            dismissButton = { TextButton({ scope.launch { graph.draft.clear(); answered() } }) { Text(stringResource(R.string.resume_discard)) } },
+            dismissButton = { TextButton({ edit.discard(); answered() }) { Text(stringResource(R.string.resume_discard)) } },
         )
     }
 }

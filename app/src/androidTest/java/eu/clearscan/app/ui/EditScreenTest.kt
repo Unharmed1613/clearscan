@@ -65,12 +65,12 @@ class EditScreenTest {
 
     @Test fun buttonsDoWhatTheySay() {
         val calls = mutableListOf<String>()
-        screen(actions = EditActions(addPage = { calls += "add" }, save = { calls += "save" }, update = { calls += "rotation ${it.rotation}" }))
+        screen(actions = EditActions(addPage = { calls += "add" }, save = { calls += "save" }, rotate = { calls += "rotate ${it.id}" }))
         rule.onNodeWithText(appContext.getString(R.string.page_of, 2, 2)).assertIsDisplayed()
         rule.onNodeWithText(appContext.getString(R.string.add_page)).performClick()
         rule.onNodeWithText(appContext.getString(R.string.rotate)).performClick()
         rule.onNodeWithText(appContext.getString(R.string.save_pdf)).performClick()
-        rule.runOnIdle { assertEquals(listOf("add", "rotation 90", "save"), calls) }
+        rule.runOnIdle { assertEquals(listOf("add", "rotate b", "save"), calls) }
     }
 
     /** One of two pages is done, so the second one is being worked on. */

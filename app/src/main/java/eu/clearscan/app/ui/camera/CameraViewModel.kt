@@ -1,5 +1,6 @@
 package eu.clearscan.app.ui.camera
 
+import androidx.camera.core.ImageCapture
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import eu.clearscan.app.core.geometry.Quad
@@ -9,12 +10,14 @@ import eu.clearscan.app.draft.PhotoIntake
 import eu.clearscan.app.imaging.DocumentDetector
 import eu.clearscan.app.imaging.GrayImage
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 /** The sheet in the live picture, and width / height of the upright picture. */
@@ -30,6 +33,8 @@ class CameraViewModel(
     val frame: StateFlow<LiveFrame?> = _frame
     private val _busy = MutableStateFlow(false)
     val busy: StateFlow<Boolean> = _busy
+    /** Kept here because the camera screen is left after every photo. */
+    val flash = MutableStateFlow(ImageCapture.FLASH_MODE_AUTO)
     private val _added = Channel<String>(Channel.BUFFERED)
     val added: Flow<String> = _added.receiveAsFlow()
     private val _problem = Channel<Unit>(Channel.CONFLATED)
@@ -55,7 +60,8 @@ class CameraViewModel(
     fun photoTaken(photo: File) {
         viewModelScope.launch {
             try {
-                _added.send(intake(photo))
+                // Leaving the app right after the shutter must not cost the photo.
+                _added.send(withContext(NonCancellable) { intake(photo) })
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {

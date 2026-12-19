@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import eu.clearscan.app.R
+import eu.clearscan.app.core.geometry.Quad
 import eu.clearscan.app.draft.DraftPage
 import eu.clearscan.app.draft.DraftStore
 import eu.clearscan.app.imaging.PageRenderer
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.IOException
 
 class EditViewModel(
     private val draft: DraftStore,
@@ -34,12 +36,24 @@ class EditViewModel(
     val saving: StateFlow<Pair<Int, Int>?> = _saving
     private val _finished = Channel<Int>(Channel.BUFFERED)
 
-    /** Text resource to show after saving. */
+    /** Text resource to show after saving or when an edit failed. */
     val finished: Flow<Int> = _finished.receiveAsFlow()
 
-    fun update(page: DraftPage) { viewModelScope.launch { draft.update(page) } }
+    fun rotate(page: DraftPage) = edit { draft.update(page.id) { it.copy(rotation = (it.rotation + 90) % 360) } }
 
-    fun remove(page: DraftPage) { viewModelScope.launch { draft.remove(page.id) } }
+    /** [quad] refers to the photo before turning, like [DraftPage.quad]. */
+    fun setCorners(page: DraftPage, quad: Quad) = edit { draft.update(page.id) { it.copy(quad = quad) } }
+
+    fun remove(page: DraftPage) = edit { draft.remove(page.id) }
+
+    fun discard() = edit { draft.clear() }
+
+    /** With a full storage the draft cannot be written; the last stored state stays. */
+    private fun edit(change: suspend () -> Unit) {
+        viewModelScope.launch {
+            try { change() } catch (_: IOException) { _finished.send(R.string.storage_failed) }
+        }
+    }
 
     /** The photo turned as the page will be, or null if it cannot be read. */
     suspend fun image(page: DraftPage): ImageBitmap? = withContext(Dispatchers.Default) {

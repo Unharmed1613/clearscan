@@ -72,6 +72,48 @@ class SavePdfTest {
         assertEquals("older document", target.readText())
     }
 
+    @Test fun targetThatCannotBeOpenedIsNotDeleted() = runBlocking {
+        target.writeText("older document"); target.setReadOnly()
+        add("a", Color.RED)
+        assertEquals(SavePdfResult.Failed, save(Uri.fromFile(target)) { _, _ -> })
+        assertEquals("older document", target.readText()); assertEquals(1, draft.pages.value.size)
+    }
+
+    @Test fun savedPdfCountsEvenIfTheDraftCannotBeCleared() = runBlocking {
+        add("a", Color.RED)
+        File(root, "draft/draft.json.tmp").mkdirs()
+        assertEquals(SavePdfResult.Done, save(Uri.fromFile(target)) { _, _ -> })
+        assertTrue(target.length() > 1000)
+    }
+
+    @Test fun pageAddedWhileSavingStaysInTheDraft() = runBlocking {
+        add("a", Color.RED)
+        assertEquals(SavePdfResult.Done, save(Uri.fromFile(target)) { _, _ -> runBlocking { add("late", Color.BLUE) } })
+        assertEquals(listOf("late"), draft.pages.value.map { it.id })
+    }
+
+    /** The app was killed while writing: the note about the target is still there. */
+    @Test fun halfWrittenFileIsRemovedOnTheNextStart() = runBlocking {
+        target.writeText("%PDF-1.4 half"); work.mkdirs()
+        File(work, "target").writeText(Uri.fromFile(target).toString())
+        save.removeLeftovers()
+        assertFalse(target.exists()); assertTrue(work.listFiles().orEmpty().isEmpty())
+    }
+
+    @Test fun finishedFileSurvivesTheNextStart() = runBlocking {
+        add("a", Color.RED)
+        save(Uri.fromFile(target)) { _, _ -> }
+        save.removeLeftovers()
+        assertTrue(target.exists())
+    }
+
+    @Test fun targetIsNotedWhileSaving() = runBlocking {
+        add("a", Color.RED)
+        var noted = false
+        save(Uri.fromFile(target)) { _, _ -> noted = File(work, "target").exists() }
+        assertTrue(noted)
+    }
+
     @Test fun olderLongerFileIsReplacedCompletely() = runBlocking {
         target.writeBytes(ByteArray(3_000_000) { 'x'.code.toByte() })
         add("a", Color.RED)

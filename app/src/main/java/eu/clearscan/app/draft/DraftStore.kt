@@ -34,19 +34,22 @@ class DraftStore(private val dir: File) {
 
     suspend fun add(page: DraftPage) = change { it + page }
 
-    suspend fun update(page: DraftPage) = change { list -> list.map { if (it.id == page.id) page else it } }
+    /** [edit] gets the stored page, not the one on the screen, so quick edits do not undo each other. */
+    suspend fun update(id: String, edit: (DraftPage) -> DraftPage) = change { list -> list.map { if (it.id == id) edit(it) else it } }
 
     /** Puts a new photo in the place of an old page. */
     suspend fun replace(id: String, page: DraftPage) = change { list -> list.map { if (it.id == id) page else it } }
 
     suspend fun move(from: Int, to: Int) = change { list -> list.toMutableList().apply { add(to, removeAt(from)) } }
 
-    suspend fun remove(id: String) = change { list -> list.filterNot { it.id == id } }
+    suspend fun remove(id: String) = remove(setOf(id))
+
+    suspend fun remove(ids: Set<String>) = change { list -> list.filterNot { it.id in ids } }
 
     suspend fun clear() = change { emptyList() }
 
-    private suspend fun change(edit: (List<DraftPage>) -> List<DraftPage>) = withContext(Dispatchers.IO) {
-        lock.withLock {
+    private suspend fun change(edit: (List<DraftPage>) -> List<DraftPage>) = lock.withLock {
+        withContext(Dispatchers.IO) {
             val before = state.value
             val after = edit(before)
             write(after)

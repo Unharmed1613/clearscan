@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Size
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -133,8 +134,8 @@ private fun Message(title: String, text: String, button: String, onClick: () -> 
 }
 
 @Composable
-private fun PagesButton(count: Int, onClick: () -> Unit, modifier: Modifier) =
-    FilledTonalButton(onClick, modifier) { Text(pluralStringResource(R.plurals.pages, count, count)) }
+private fun PagesButton(count: Int, onClick: () -> Unit, modifier: Modifier, enabled: Boolean = true) =
+    FilledTonalButton(onClick, modifier, enabled) { Text(pluralStringResource(R.plurals.pages, count, count)) }
 
 @Composable
 private fun LiveCamera(model: CameraViewModel, pageCount: Int, openPages: () -> Unit) {
@@ -149,9 +150,11 @@ private fun LiveCamera(model: CameraViewModel, pageCount: Int, openPages: () -> 
     var camera by remember { mutableStateOf<Camera?>(null) }
     var failed by remember { mutableStateOf(false) }
     var attempt by remember { mutableIntStateOf(0) }
-    var flash by rememberSaveable { mutableIntStateOf(ImageCapture.FLASH_MODE_AUTO) }
+    val flash by model.flash.collectAsStateWithLifecycle()
     val analyser = remember { Executors.newSingleThreadExecutor() }
 
+    // Closing the camera would abort the photo being taken.
+    BackHandler(busy) { }
     LaunchedEffect(flash) { capture.flashMode = flash }
     LaunchedEffect(attempt) {
         failed = false
@@ -202,7 +205,7 @@ private fun LiveCamera(model: CameraViewModel, pageCount: Int, openPages: () -> 
 
     Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 8.dp)) {
-            if (camera?.cameraInfo?.hasFlashUnit() == true) FlashButton(flash, { flash = it }, Modifier.align(Alignment.CenterStart))
+            if (camera?.cameraInfo?.hasFlashUnit() == true) FlashButton(flash, { model.flash.value = it }, Modifier.align(Alignment.CenterStart))
         }
         Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) {
             // Preview, analysis and photo share one shape, so the corners fit the picture without conversion.
@@ -215,7 +218,7 @@ private fun LiveCamera(model: CameraViewModel, pageCount: Int, openPages: () -> 
             }
         }
         Box(Modifier.fillMaxWidth().height(120.dp).padding(horizontal = 24.dp)) {
-            if (pageCount > 0) PagesButton(pageCount, openPages, Modifier.align(Alignment.CenterStart))
+            if (pageCount > 0) PagesButton(pageCount, openPages, Modifier.align(Alignment.CenterStart), enabled = !busy)
             Shutter(enabled = !busy && !failed && camera != null, busy = busy, ::shoot, Modifier.align(Alignment.Center))
         }
     }

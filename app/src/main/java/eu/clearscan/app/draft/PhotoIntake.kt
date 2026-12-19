@@ -3,6 +3,7 @@ package eu.clearscan.app.draft
 import eu.clearscan.app.core.geometry.Quad
 import eu.clearscan.app.imaging.DocumentDetector
 import eu.clearscan.app.imaging.PageRenderer
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -19,6 +20,8 @@ class PhotoIntake(private val draft: DraftStore, private val detector: DocumentD
                 val quad = detector.detect(renderer.luma(photo)) ?: Quad.FULL
                 DraftPage(UUID.randomUUID().toString(), photo.name, width, height, quad)
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             photo.delete()
             throw e
