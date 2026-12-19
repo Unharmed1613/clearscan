@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed icon layer (Android 13+): the plate in one colour, sheet and scan corners cut out. Android only uses the alpha. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="33.5" android:translateY="33.5" android:scaleX="0.41" android:scaleY="0.41">
+        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M17,0H83A17,17 0,0 1 100,17V83A17,17 0,0 1 83,100H17A17,17 0,0 1 0,83V17A17,17 0,0 1 17,0ZM24,20.7H76A3.3,3.3 0,0 1 79.3,24V76A3.3,3.3 0,0 1 76,79.3H24A3.3,3.3 0,0 1 20.7,76V24A3.3,3.3 0,0 1 24,20.7ZM32.4,36.1H67.6A2.4,2.4 0,0 1 70,38.5V38.5A2.4,2.4 0,0 1 67.6,40.9H32.4A2.4,2.4 0,0 1 30,38.5V38.5A2.4,2.4 0,0 1 32.4,36.1ZM32.4,47.6H67.6A2.4,2.4 0,0 1 70,50V50A2.4,2.4 0,0 1 67.6,52.4H32.4A2.4,2.4 0,0 1 30,50V50A2.4,2.4 0,0 1 32.4,47.6ZM32.4,59.1H54.6A2.4,2.4 0,0 1 57,61.5V61.5A2.4,2.4 0,0 1 54.6,63.9H32.4A2.4,2.4 0,0 1 30,61.5V61.5A2.4,2.4 0,0 1 32.4,59.1ZM10,17.5A7.5,7.5 0,0 1 17.5,10H29.4A2.6,2.6 0,0 1 29.4,15.2H17.5A2.3,2.3 0,0 0 15.2,17.5V29.4A2.6,2.6 0,0 1 10,29.4ZM10,82.5A7.5,7.5 0,0 0 17.5,90H29.4A2.6,2.6 0,0 0 29.4,84.8H17.5A2.3,2.3 0,0 1 15.2,82.5V70.6A2.6,2.6 0,0 0 10,70.6ZM90,17.5A7.5,7.5 0,0 0 82.5,10H70.6A2.6,2.6 0,0 0 70.6,15.2H82.5A2.3,2.3 0,0 1 84.8,17.5V29.4A2.6,2.6 0,0 0 90,29.4ZM90,82.5A7.5,7.5 0,0 1 82.5,90H70.6A2.6,2.6 0,0 1 70.6,84.8H82.5A2.3,2.3 0,0 0 84.8,82.5V70.6A2.6,2.6 0,0 1 90,70.6Z" />
+    </group>
+</vector>
