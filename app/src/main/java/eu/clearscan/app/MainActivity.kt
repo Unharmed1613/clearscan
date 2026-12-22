@@ -55,7 +55,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun App(graph: Graph, showBars: (onCamera: Boolean) -> Unit) {
     val context = LocalContext.current
-    val camera = viewModel { CameraViewModel(graph.draft, graph.detector, graph.intake) }
+    val camera = viewModel { CameraViewModel(graph.draft, graph.detector, graph.intake, graph.settings) }
     val edit = viewModel { EditViewModel(graph.draft, graph.renderer, graph.savePdf) }
     val pages by graph.draft.pages.collectAsStateWithLifecycle()
     val saving by edit.saving.collectAsStateWithLifecycle()
@@ -82,7 +82,7 @@ private fun App(graph: Graph, showBars: (onCamera: Boolean) -> Unit) {
             CameraRoute(camera, pageCount = pages.size, active = !askAboutDraft, openPages = { editing = pages.lastOrNull()?.id })
         } else {
             BackHandler { if (saving == null) editing = null }
-            EditRoute(edit, pages, page.id, open = { editing = it }, toCamera = { editing = null })
+            EditRoute(edit, pages, page.id, open = { editing = it }, toCamera = { editing = null }, deleted = camera::photoDeleted)
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(bottom = 112.dp))
     }

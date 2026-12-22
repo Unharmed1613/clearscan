@@ -18,6 +18,8 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import eu.clearscan.app.R
 import eu.clearscan.app.appContext
+import eu.clearscan.app.core.geometry.Corner
+import eu.clearscan.app.core.geometry.PageFormat
 import eu.clearscan.app.core.geometry.Quad
 import eu.clearscan.app.draft.DraftPage
 import eu.clearscan.app.ui.edit.CornerEditor
@@ -33,9 +35,9 @@ class EditScreenTest {
     private val image = Bitmap.createBitmap(300, 400, Bitmap.Config.ARGB_8888).asImageBitmap()
     private val pages = listOf("a", "b").map { DraftPage(it, "$it.jpg", 300, 400, Quad.FULL) }
 
-    private fun editor(): () -> Quad {
-        var quad by mutableStateOf(Quad.FULL)
-        rule.setContent { CornerEditor(image, quad, { quad = it }, Modifier.size(300.dp, 400.dp)) }
+    private fun editor(start: Quad = Quad.FULL, keepShape: Boolean = false): () -> Quad {
+        var quad by mutableStateOf(start)
+        rule.setContent { CornerEditor(image, quad, { quad = it }, Modifier.size(300.dp, 400.dp), keepShape = keepShape) }
         return { quad }
     }
 
@@ -49,6 +51,49 @@ class EditScreenTest {
             assertTrue("${quad()}", quad().topLeft.x in 0.1f..0.25f && quad().topLeft.y in 0.08f..0.2f)
             assertEquals(Quad.FULL.bottomRight, quad().bottomRight)
         }
+    }
+
+    @Test fun draggingSideMovesBothItsCorners() {
+        val quad = editor()
+        rule.onNodeWithTag("corners").performTouchInput {
+            down(Offset(150.dp.toPx(), 34.dp.toPx())); repeat(10) { moveBy(Offset(0f, 5.dp.toPx())) }; up()
+        }
+        rule.runOnIdle {
+            assertTrue("${quad()}", quad().topLeft.y in 0.1f..0.2f)
+            assertEquals(quad().topLeft.y, quad().topRight.y, 1e-4f)
+            assertEquals(0f, quad().topLeft.x, 1e-4f); assertEquals(1f, quad().bottomLeft.y, 1e-4f)
+        }
+    }
+
+    @Test fun fixedShapeMovesAsAWhole() {
+        val quad = editor(Quad(Corner(0.2f, 0.2f), Corner(0.7f, 0.2f), Corner(0.7f, 0.7f), Corner(0.2f, 0.7f)), keepShape = true)
+        rule.onNodeWithTag("corners").performTouchInput {
+            down(Offset(140.dp.toPx(), 180.dp.toPx())); repeat(10) { moveBy(Offset(3.dp.toPx(), 3.dp.toPx())) }; up()
+        }
+        rule.runOnIdle {
+            val q = quad()
+            assertTrue("$q", q.topLeft.x > 0.25f && q.topLeft.y > 0.25f)
+            assertEquals(0.5f, q.topRight.x - q.topLeft.x, 1e-3f); assertEquals(0.5f, q.bottomLeft.y - q.topLeft.y, 1e-3f)
+        }
+    }
+
+    @Test fun fixedShapeKeepsItsProportionsWhenACornerIsPulled() {
+        val quad = editor(keepShape = true)
+        rule.onNodeWithTag("corners").performTouchInput {
+            down(Offset(30.dp.toPx(), 30.dp.toPx())); repeat(10) { moveBy(Offset(6.dp.toPx(), 0f)) }; up()
+        }
+        rule.runOnIdle {
+            val q = quad()
+            assertTrue("$q", q.topLeft.x > 0.05f)
+            assertEquals(q.topLeft.x, q.topLeft.y, 1e-3f); assertEquals(Quad.FULL.bottomRight, q.bottomRight)
+        }
+    }
+
+    @Test fun formatCanBeChosen() {
+        val calls = mutableListOf<PageFormat>()
+        screen(actions = EditActions(setFormat = { _, format -> calls += format }))
+        rule.onNodeWithText(appContext.getString(R.string.crop_a4)).performClick()
+        rule.runOnIdle { assertEquals(listOf(PageFormat.A4), calls) }
     }
 
     @Test fun magnifierShowsWhileDragging() {

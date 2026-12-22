@@ -3,6 +3,7 @@ package eu.clearscan.app.ui
 import eu.clearscan.app.R
 import eu.clearscan.app.appContext
 import eu.clearscan.app.core.geometry.Corner
+import eu.clearscan.app.core.geometry.PageFormat
 import eu.clearscan.app.core.geometry.Quad
 import eu.clearscan.app.draft.DraftPage
 import eu.clearscan.app.draft.DraftStore
@@ -31,6 +32,17 @@ class EditViewModelTest {
         withContext(Dispatchers.Main) { model.setCorners(page, quad); model.rotate(page); model.rotate(page) }
         val result = withTimeout(3000) { draft.pages.first { it.single().rotation == 180 } }.single()
         assertEquals(quad, result.quad)
+    }
+
+    @Test fun untouchedA4FrameGivesTheFreeCutBack() = runBlocking {
+        draft.add(page)
+        withContext(Dispatchers.Main) { model.setFormat(page, PageFormat.A4) }
+        val a4 = withTimeout(3000) { draft.pages.first { it.single().format == PageFormat.A4 } }.single().quad
+        val ratio = (a4.topRight.x - a4.topLeft.x) * page.width / ((a4.bottomLeft.y - a4.topLeft.y) * page.height)
+        assertEquals(210f / 297f, ratio, 0.001f)
+        withContext(Dispatchers.Main) { model.setFormat(page, PageFormat.ORIGINAL) }
+        val free = withTimeout(3000) { draft.pages.first { it.single().format == PageFormat.ORIGINAL } }.single()
+        assertEquals(page, free)
     }
 
     @Test fun fullStorageGivesAMessage() = runBlocking {

@@ -47,6 +47,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -69,6 +71,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -80,6 +83,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.clearscan.app.R
 import eu.clearscan.app.imaging.GrayImage
+import eu.clearscan.app.ui.theme.FrameBlue
 import kotlinx.coroutines.CancellationException
 import java.util.concurrent.Executors
 
@@ -99,6 +103,7 @@ fun CameraRoute(model: CameraViewModel, pageCount: Int, active: Boolean, openPag
         granted = context.mayUseCamera()
         onPauseOrDispose { }
     }
+    LaunchedEffect(active) { model.autoAllowed = active }
     LaunchedEffect(granted, active) {
         if (!granted && active && !asked) {
             asked = true
@@ -143,6 +148,8 @@ private fun LiveCamera(model: CameraViewModel, pageCount: Int, openPages: () -> 
     val owner = LocalLifecycleOwner.current
     val frame by model.frame.collectAsStateWithLifecycle()
     val busy by model.busy.collectAsStateWithLifecycle()
+    val auto by model.auto.collectAsStateWithLifecycle()
+    val progress by model.progress.collectAsStateWithLifecycle()
     val preview = remember { PreviewView(context).apply { scaleType = PreviewView.ScaleType.FIT_CENTER } }
     val capture = remember {
         ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY).setResolutionSelector(fourByThree()).build()
@@ -203,9 +210,12 @@ private fun LiveCamera(model: CameraViewModel, pageCount: Int, openPages: () -> 
         )
     }
 
+    LaunchedEffect(Unit) { model.shoot.collect { if (camera != null && !failed) shoot() } }
+
     Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 8.dp)) {
             if (camera?.cameraInfo?.hasFlashUnit() == true) FlashButton(flash, { model.flash.value = it }, Modifier.align(Alignment.CenterStart))
+            AutoButton(auto, model::setAuto, Modifier.align(Alignment.CenterEnd).padding(end = 8.dp))
         }
         Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) {
             // Preview, analysis and photo share one shape, so the corners fit the picture without conversion.
@@ -219,6 +229,12 @@ private fun LiveCamera(model: CameraViewModel, pageCount: Int, openPages: () -> 
         }
         Box(Modifier.fillMaxWidth().height(120.dp).padding(horizontal = 24.dp)) {
             if (pageCount > 0) PagesButton(pageCount, openPages, Modifier.align(Alignment.CenterStart), enabled = !busy)
+            if (progress > 0f && !busy) {
+                CircularProgressIndicator(
+                    { progress }, Modifier.align(Alignment.Center).size(92.dp).clearAndSetSemantics { },
+                    color = FrameBlue, strokeWidth = 5.dp, trackColor = Color.Transparent,
+                )
+            }
             Shutter(enabled = !busy && !failed && camera != null, busy = busy, ::shoot, Modifier.align(Alignment.Center))
         }
     }
@@ -234,6 +250,20 @@ private fun Shutter(enabled: Boolean, busy: Boolean, onClick: () -> Unit, modifi
             .semantics { contentDescription = label },
         Alignment.Center,
     ) { if (busy) CircularProgressIndicator(Modifier.size(32.dp), color = Color.White) }
+}
+
+@Composable
+private fun AutoButton(on: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier) {
+    val label = stringResource(R.string.auto_shutter)
+    FilterChip(
+        on, { onChange(!on) }, { Text(stringResource(R.string.auto)) },
+        modifier.semantics { contentDescription = label },
+        colors = FilterChipDefaults.filterChipColors(
+            containerColor = Color.Transparent, labelColor = Color.White,
+            selectedContainerColor = Color.White, selectedLabelColor = Color.Black,
+        ),
+        border = FilterChipDefaults.filterChipBorder(true, on, borderColor = Color.White.copy(alpha = 0.6f)),
+    )
 }
 
 @Composable

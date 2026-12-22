@@ -13,6 +13,7 @@ import java.io.File
 
 /** The app's objects, wired by hand. */
 class Graph(context: Context) {
+    val settings = Settings(context)
     val detector = OpenCvDocumentDetector()
     val renderer = PageRenderer()
     val draft = DraftStore(File(context.filesDir, "draft"))

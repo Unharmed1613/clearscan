@@ -6,6 +6,8 @@
     <string name="flash_auto">Blitz: automatisch</string>
     <string name="flash_on">Blitz: an</string>
     <string name="flash_off">Blitz: aus</string>
+    <string name="auto_shutter">Automatisch auslösen</string>
+    <string name="auto">Auto</string>
     <plurals name="pages">
         <item quantity="one">%d Seite</item>
         <item quantity="other">%d Seiten</item>
@@ -23,9 +25,12 @@
     <string name="page_of">Seite %1$d von %2$d</string>
     <string name="previous_page">Vorherige Seite</string>
     <string name="next_page">Nächste Seite</string>
-    <string name="corners_description">Foto mit vier verschiebbaren Ecken</string>
-    <string name="corners_hint">Ziehe eine Ecke, wenn sie nicht genau auf dem Papier liegt.</string>
+    <string name="corners_description">Foto mit einem Rahmen, den du an den Ecken ziehen kannst</string>
+    <string name="corners_hint">Ziehe eine Ecke oder Kante, wenn sie nicht genau auf dem Papier liegt.</string>
     <string name="no_edge_hint">Kein Papierrand gefunden. Ziehe die Ecken auf den Brief.</string>
+    <string name="crop_a4">DIN A4</string>
+    <string name="crop_free">Frei</string>
+    <string name="a4_hint">Ziehe an einer Ecke für die Größe, im Rahmen zum Verschieben.</string>
     <string name="photo_unreadable">Dieses Foto lässt sich nicht öffnen. Lösche die Seite und nimm sie neu auf.</string>
     <string name="rotate">Drehen</string>
     <string name="add_page">+ Seite</string>

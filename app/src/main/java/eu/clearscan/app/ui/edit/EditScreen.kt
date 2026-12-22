@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,6 +26,9 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -43,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.clearscan.app.R
+import eu.clearscan.app.core.geometry.PageFormat
 import eu.clearscan.app.core.geometry.Quad
 import eu.clearscan.app.core.name.defaultName
 import eu.clearscan.app.draft.DraftPage
@@ -53,13 +58,14 @@ class EditActions(
     val open: (id: String) -> Unit = {},
     val rotate: (DraftPage) -> Unit = {},
     val setCorners: (DraftPage, Quad) -> Unit = { _, _ -> },
+    val setFormat: (DraftPage, PageFormat) -> Unit = { _, _ -> },
     val delete: (DraftPage) -> Unit = {},
     val addPage: () -> Unit = {},
     val save: () -> Unit = {},
 )
 
 @Composable
-fun EditRoute(model: EditViewModel, pages: List<DraftPage>, pageId: String, open: (String) -> Unit, toCamera: () -> Unit) {
+fun EditRoute(model: EditViewModel, pages: List<DraftPage>, pageId: String, open: (String) -> Unit, toCamera: () -> Unit, deleted: () -> Unit) {
     val saving by model.saving.collectAsStateWithLifecycle()
     var noPicker by remember { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { target ->
@@ -74,10 +80,12 @@ fun EditRoute(model: EditViewModel, pages: List<DraftPage>, pageId: String, open
             open = open,
             rotate = model::rotate,
             setCorners = model::setCorners,
+            setFormat = model::setFormat,
             delete = { page ->
                 val i = pages.indexOf(page)
                 val next = pages.getOrNull(i + 1) ?: pages.getOrNull(i - 1)
                 model.remove(page)
+                deleted()
                 if (next != null) open(next.id) else toCamera()
             },
             addPage = toCamera,
@@ -122,20 +130,30 @@ fun EditScreen(
             }
             Photo(page, load, enabled, actions.setCorners, Modifier.weight(1f).fillMaxWidth())
             Text(
-                stringResource(if (page.quad == Quad.FULL) R.string.no_edge_hint else R.string.corners_hint),
+                stringResource(
+                    when {
+                        page.format == PageFormat.A4 -> R.string.a4_hint
+                        page.quad == Quad.FULL -> R.string.no_edge_hint
+                        else -> R.string.corners_hint
+                    },
+                ),
                 Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
             )
             if (saving == null) {
-                TextButton(
-                    { actions.rotate(page) },
-                    Modifier.align(Alignment.CenterHorizontally).heightIn(min = 48.dp),
+                FlowRow(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                    itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(painterResource(R.drawable.ic_rotate), null, Modifier.size(20.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.rotate))
+                    FormatChoice(page.format) { actions.setFormat(page, it) }
+                    TextButton({ actions.rotate(page) }, Modifier.heightIn(min = 48.dp)) {
+                        Icon(painterResource(R.drawable.ic_rotate), null, Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.rotate))
+                    }
                 }
             } else {
                 val (done, total) = saving
@@ -158,6 +176,18 @@ fun EditScreen(
     )
 }
 
+@Composable
+private fun FormatChoice(format: PageFormat, onChange: (PageFormat) -> Unit) {
+    val choices = listOf(PageFormat.ORIGINAL to R.string.crop_free, PageFormat.A4 to R.string.crop_a4)
+    SingleChoiceSegmentedButtonRow {
+        choices.forEachIndexed { i, (choice, label) ->
+            SegmentedButton(choice == format, { onChange(choice) }, SegmentedButtonDefaults.itemShape(i, choices.size), icon = {}) {
+                Text(stringResource(label), maxLines = 1)
+            }
+        }
+    }
+}
+
 private class Loaded(val photo: String, val rotation: Int, val image: ImageBitmap?)
 
 @Composable
@@ -175,6 +205,7 @@ private fun Photo(page: DraftPage, load: suspend (DraftPage) -> ImageBitmap?, en
                 { setCorners(page, it.rotated((360 - page.rotation) % 360)) },
                 Modifier.fillMaxSize(),
                 enabled,
+                keepShape = page.format == PageFormat.A4,
             )
         }
     }

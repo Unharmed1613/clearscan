@@ -190,7 +190,7 @@ class PageRendererTest {
     @Test fun previewShowsThePageWithMargins() {
         val (file, page) = photo(PaperScene(60))
         val narrow = page.copy(quad = Quad(page.quad.topLeft, page.quad.topLeft.copy(x = 0.45f), page.quad.bottomLeft.copy(x = 0.45f), page.quad.bottomLeft))
-        val a4 = renderer.preview(file, narrow, 800)
+        val a4 = renderer.preview(file, narrow.copy(format = PageFormat.A4), 800)
         assertEquals(800, a4.height); assertEquals(566f, a4.width.toFloat(), 1f)
         assertEquals(Color.WHITE, a4.getPixel(3, 400))
         val original = renderer.preview(file, narrow.copy(format = PageFormat.ORIGINAL), 800)

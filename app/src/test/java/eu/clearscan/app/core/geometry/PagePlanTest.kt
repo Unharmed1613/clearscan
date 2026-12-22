@@ -33,6 +33,11 @@ class PagePlanTest {
         assertEquals(297f, p.image.top * 2 + p.image.height, 0.01f)
     }
 
+    @Test fun freelyCutA4PaperIsStillAnA4Page() {
+        val p = planPage(PageFormat.ORIGINAL, 0.72f)
+        assertEquals(210f, p.widthMm); assertEquals(297f, p.heightMm)
+    }
+
     @Test fun originalHasNoMargins() {
         val p = planPage(PageFormat.ORIGINAL, 0.35f)
         assertEquals(297f, p.heightMm, 0.01f); assertEquals(0.35f * 297f, p.widthMm, 0.01f)

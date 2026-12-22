@@ -9,6 +9,8 @@
     <string name="flash_auto">Flash: automatic</string>
     <string name="flash_on">Flash: on</string>
     <string name="flash_off">Flash: off</string>
+    <string name="auto_shutter">Automatic shutter</string>
+    <string name="auto">Auto</string>
     <plurals name="pages">
         <item quantity="one">%d page</item>
         <item quantity="other">%d pages</item>
@@ -26,9 +28,12 @@
     <string name="page_of">Page %1$d of %2$d</string>
     <string name="previous_page">Previous page</string>
     <string name="next_page">Next page</string>
-    <string name="corners_description">Photo with four corners you can drag</string>
-    <string name="corners_hint">Drag a corner if it is not exactly on the paper.</string>
+    <string name="corners_description">Photo with a frame you can drag by its corners</string>
+    <string name="corners_hint">Drag a corner or a side if it is not exactly on the paper.</string>
     <string name="no_edge_hint">No paper edge found. Drag the corners onto the letter.</string>
+    <string name="crop_a4">A4</string>
+    <string name="crop_free">Free</string>
+    <string name="a4_hint">Drag a corner to change the size, drag inside the frame to move it.</string>
     <string name="photo_unreadable">This photo cannot be opened. Delete the page and take it again.</string>
     <string name="rotate">Rotate</string>
     <string name="add_page">+ Page</string>

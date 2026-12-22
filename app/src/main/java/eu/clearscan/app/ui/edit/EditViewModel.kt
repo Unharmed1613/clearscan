@@ -8,7 +8,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import eu.clearscan.app.R
+import eu.clearscan.app.core.geometry.PageFormat
 import eu.clearscan.app.core.geometry.Quad
+import eu.clearscan.app.core.geometry.toA4
 import eu.clearscan.app.draft.DraftPage
 import eu.clearscan.app.draft.DraftStore
 import eu.clearscan.app.imaging.PageRenderer
@@ -42,7 +44,18 @@ class EditViewModel(
     fun rotate(page: DraftPage) = edit { draft.update(page.id) { it.copy(rotation = (it.rotation + 90) % 360) } }
 
     /** [quad] refers to the photo before turning, like [DraftPage.quad]. */
-    fun setCorners(page: DraftPage, quad: Quad) = edit { draft.update(page.id) { it.copy(quad = quad) } }
+    fun setCorners(page: DraftPage, quad: Quad) = edit { draft.update(page.id) { it.copy(quad = quad, freeQuad = null) } }
+
+    /** Back from an untouched A4 frame, the free cut-out returns as it was. */
+    fun setFormat(page: DraftPage, format: PageFormat) = edit {
+        draft.update(page.id) {
+            when {
+                it.format == format -> it
+                format == PageFormat.A4 -> it.copy(format = format, quad = it.quad.toA4(it.width, it.height), freeQuad = it.quad)
+                else -> it.copy(format = format, quad = it.freeQuad ?: it.quad, freeQuad = null)
+            }
+        }
+    }
 
     fun remove(page: DraftPage) = edit { draft.remove(page.id) }
 
