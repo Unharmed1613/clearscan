@@ -1,7 +1,14 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+}
+
+// Machine-specific settings: SDK path, where the upload key and the Play bundles live.
+val localProperties = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
 
 android {
@@ -28,6 +35,21 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        // Upload key for Google Play; Google creates and keeps the app signing key.
+        // Key and password are kept outside the repo: uploadSigning.keystoreProperties in local.properties
+        // names the file with storeFile (relative to that file), passwords and alias.
+        // Without that entry release builds are left unsigned.
+        val uploadProps = localProperties.getProperty("uploadSigning.keystoreProperties")?.let { file(it) }
+        if (uploadProps != null && uploadProps.exists()) {
+            val p = Properties()
+            uploadProps.inputStream().use { p.load(it) }
+            create("release") {
+                storeFile = uploadProps.resolveSibling(p.getProperty("storeFile"))
+                storePassword = p.getProperty("storePassword")
+                keyAlias = p.getProperty("keyAlias")
+                keyPassword = p.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -36,6 +58,7 @@ android {
             applicationIdSuffix = ".debug"
         }
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -92,3 +115,12 @@ dependencies {
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.coroutines.test)
 }
+
+// Copy the Play Store app bundle to playStore.bundleDir from local.properties, else to apk/,
+// named with version name and code (clearscan-0.1-1.aab).
+val copyReleaseBundle = tasks.register<Copy>("copyReleaseBundle") {
+    from(layout.buildDirectory.dir("outputs/bundle/release")) { include("*.aab") }
+    into(localProperties.getProperty("playStore.bundleDir")?.let { file(it) } ?: rootProject.file("apk"))
+    rename { "clearscan-${android.defaultConfig.versionName}-${android.defaultConfig.versionCode}.aab" }
+}
+tasks.matching { it.name == "bundleRelease" }.configureEach { finalizedBy(copyReleaseBundle) }
