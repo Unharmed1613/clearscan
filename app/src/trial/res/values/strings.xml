@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Test version next to the real app, named like ccdev and cldev. -->
-    <string name="app_name" translatable="false">csdev</string>
+    <!-- Test version next to the real app, named like the other clear dev apps. -->
+    <string name="app_name" translatable="false">dev clearscan</string>
 </resources>
