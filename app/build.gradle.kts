@@ -6,7 +6,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// Machine-specific settings: SDK path, where the upload key and the Play bundles live.
+// Machine-specific settings: SDK path, where the signing key and the Play bundles live.
 val localProperties = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
@@ -35,16 +35,16 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
-        // Upload key for Google Play; Google creates and keeps the app signing key.
-        // Key and password are kept outside the repo: uploadSigning.keystoreProperties in local.properties
+        // App signing key, shared by the Play bundle and the website APK; Google Play holds a copy.
+        // Key and password are kept outside the repo: appSigning.keystoreProperties in local.properties
         // names the file with storeFile (relative to that file), passwords and alias.
         // Without that entry release builds are left unsigned.
-        val uploadProps = localProperties.getProperty("uploadSigning.keystoreProperties")?.let { file(it) }
-        if (uploadProps != null && uploadProps.exists()) {
+        val releaseProps = localProperties.getProperty("appSigning.keystoreProperties")?.let { file(it) }
+        if (releaseProps != null && releaseProps.exists()) {
             val p = Properties()
-            uploadProps.inputStream().use { p.load(it) }
+            releaseProps.inputStream().use { p.load(it) }
             create("release") {
-                storeFile = uploadProps.resolveSibling(p.getProperty("storeFile"))
+                storeFile = releaseProps.resolveSibling(p.getProperty("storeFile"))
                 storePassword = p.getProperty("storePassword")
                 keyAlias = p.getProperty("keyAlias")
                 keyPassword = p.getProperty("keyPassword")
