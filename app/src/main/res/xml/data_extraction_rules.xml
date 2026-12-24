@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
+    <!-- Letters do not belong into a Google backup. -->
     <cloud-backup>
         <exclude domain="root" />
         <exclude domain="file" />
@@ -7,11 +8,8 @@
         <exclude domain="sharedpref" />
         <exclude domain="external" />
     </cloud-backup>
+    <!-- From phone to phone the saved scans move along, the draft does not. -->
     <device-transfer>
-        <exclude domain="root" />
-        <exclude domain="file" />
-        <exclude domain="database" />
-        <exclude domain="sharedpref" />
-        <exclude domain="external" />
+        <include domain="file" path="scans/" />
     </device-transfer>
 </data-extraction-rules>
