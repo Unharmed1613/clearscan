@@ -9,6 +9,7 @@ import eu.clearscan.app.appContext
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import java.io.File
 
@@ -33,6 +34,18 @@ class OpenPdfActivityTest {
     @Test fun protectedFileAsksForThePassword() {
         open("file/password.pdf")
         Screen.waitFor(text(if (Build.VERSION.SDK_INT >= 35) R.string.password_text else R.string.password_unsupported))
+    }
+
+    @Test fun wrongPasswordCanBeCorrected() {
+        assumeTrue(Build.VERSION.SDK_INT >= 35)
+        open("file/password.pdf"); Screen.waitFor(text(R.string.password_text))
+        Screen.fill("wrong"); Screen.click(text(R.string.open))
+        Screen.waitFor(text(R.string.password_wrong))
+        Screen.fill("test"); Screen.click(text(R.string.open))
+        Screen.waitFor(firstPage)
+        Screen.click(text(R.string.more)); Screen.click(text(R.string.print))
+        Screen.waitFor(text(R.string.print_protected))
+        Screen.click(text(android.R.string.ok))
     }
 
     /** The viewer on the screen gets the second file instead of a new viewer. */

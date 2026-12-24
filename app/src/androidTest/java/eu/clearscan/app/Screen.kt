@@ -45,6 +45,18 @@ object Screen {
         throw AssertionError("No field with \"$old\"")
     }
 
+    /** Fills the only field on the screen. Its text cannot be read back if it is a password. */
+    fun fill(text: String) {
+        val end = SystemClock.uptimeMillis() + 20_000
+        while (SystemClock.uptimeMillis() < end) {
+            val field = automation.rootInActiveWindow?.takeIf { it.packageName == appContext.packageName }?.all()?.singleOrNull { it.isEditable }
+            val args = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text) }
+            if (field != null && field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) return
+            SystemClock.sleep(50)
+        }
+        throw AssertionError("No field on the screen")
+    }
+
     fun waitUntilGone(text: String) {
         val end = SystemClock.uptimeMillis() + 20_000
         while (find(text) != null) {
