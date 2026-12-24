@@ -1,9 +1,11 @@
 package eu.clearscan.app.viewer
 
+import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import eu.clearscan.app.core.viewer.PageSize
+import eu.clearscan.app.scans.ScanStore
 import eu.clearscan.app.share.ExportResult
 import eu.clearscan.app.share.PdfExport
 import eu.clearscan.app.share.isNoSpace
@@ -17,6 +19,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.Closeable
+import java.io.IOException
 
 enum class Reason { DAMAGED, GONE, PASSWORD_UNSUPPORTED, NO_SPACE }
 
@@ -29,8 +32,18 @@ sealed interface ViewerState {
     class Failed(val reason: Reason) : ViewerState
 }
 
+/** One of the app's own scans, which can be renamed and deleted. */
+class OwnScan(private val context: Context, private val store: ScanStore, private val id: String) {
+    fun source(): PdfSource? = store.find(id)?.let { StoredPdf(context, store, it) }
+    suspend fun rename(name: String): PdfSource? = store.rename(id, name)?.let { StoredPdf(context, store, it) }
+    suspend fun delete() = store.delete(id)
+}
+
 /** Holds the open PDF while the phone is turned. [source] is null if there is nothing to show. */
-class ViewerViewModel(val source: PdfSource?, private val export: PdfExport) : ViewModel() {
+class ViewerViewModel(source: PdfSource?, private val export: PdfExport, val own: OwnScan? = null) : ViewModel() {
+    var source: PdfSource? = source
+        private set
+
     private val _state = MutableStateFlow<ViewerState>(ViewerState.Loading)
     val state: StateFlow<ViewerState> = _state
     private val _name = MutableStateFlow("")
@@ -83,6 +96,26 @@ class ViewerViewModel(val source: PdfSource?, private val export: PdfExport) : V
         throw e
     } catch (_: Exception) {
         other
+    }
+
+    /** False if it did not work. */
+    suspend fun rename(name: String): Boolean = try {
+        val renamed = own?.rename(name)
+        if (renamed != null) {
+            source = renamed
+            _name.value = renamed.name
+        }
+        renamed != null
+    } catch (_: IOException) {
+        false
+    }
+
+    /** False if it did not work. */
+    suspend fun delete(): Boolean = try {
+        own?.delete()
+        true
+    } catch (_: IOException) {
+        false
     }
 
     /** Null if the file cannot be read any more. */

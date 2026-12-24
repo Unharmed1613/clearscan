@@ -33,15 +33,21 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -53,6 +59,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -60,6 +67,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -83,6 +91,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.clearscan.app.R
 import eu.clearscan.app.imaging.GrayImage
+import eu.clearscan.app.ui.MainTab
+import eu.clearscan.app.ui.MainTabs
 import eu.clearscan.app.ui.theme.FrameBlue
 import kotlinx.coroutines.CancellationException
 import java.util.concurrent.Executors
@@ -90,9 +100,21 @@ import java.util.concurrent.Executors
 private fun Context.mayUseCamera() =
     ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
-/** [active] is false while a dialog covers the first start. */
+/**
+ * [active] is false while a dialog covers the first start. With [retake] the next photo takes the place of that page;
+ * then there is no way to other places but [cancelRetake].
+ */
 @Composable
-fun CameraRoute(model: CameraViewModel, pageCount: Int, active: Boolean, openPages: () -> Unit) {
+fun CameraRoute(
+    model: CameraViewModel,
+    pageCount: Int,
+    active: Boolean,
+    openPages: () -> Unit,
+    openScans: () -> Unit,
+    retake: Retake? = null,
+    cancelRetake: () -> Unit = {},
+) {
+    val busy by model.busy.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val activity = LocalActivity.current
     var granted by remember { mutableStateOf(context.mayUseCamera()) }
@@ -110,21 +132,37 @@ fun CameraRoute(model: CameraViewModel, pageCount: Int, active: Boolean, openPag
             ask.launch(Manifest.permission.CAMERA)
         }
     }
-    Box(Modifier.fillMaxSize().background(Color.Black), Alignment.Center) {
-        if (granted) {
-            LiveCamera(model, pageCount, openPages)
-        } else {
-            Message(stringResource(R.string.permission_title), stringResource(R.string.permission_text), stringResource(R.string.permission_button)) {
-                // Android shows its question again only while it offers a rationale; afterwards only the settings help.
-                if (activity?.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA) == true) {
-                    ask.launch(Manifest.permission.CAMERA)
-                } else {
-                    context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
+    Column(Modifier.fillMaxSize().background(Color.Black)) {
+        Box(Modifier.weight(1f).fillMaxWidth().consumeWindowInsets(WindowInsets.navigationBars), Alignment.Center) {
+            if (granted) {
+                LiveCamera(model, if (retake == null) pageCount else 0, openPages, retake?.id)
+            } else {
+                Message(stringResource(R.string.permission_title), stringResource(R.string.permission_text), stringResource(R.string.permission_button)) {
+                    // Android shows its question again only while it offers a rationale; afterwards only the settings help.
+                    if (activity?.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA) == true) {
+                        ask.launch(Manifest.permission.CAMERA)
+                    } else {
+                        context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
+                    }
                 }
+                if (pageCount > 0) PagesButton(pageCount, openPages, Modifier.align(Alignment.BottomStart).safeDrawingPadding().padding(24.dp))
             }
-            if (pageCount > 0) PagesButton(pageCount, openPages, Modifier.align(Alignment.BottomStart).safeDrawingPadding().padding(24.dp))
         }
+        // Leaving would abort the photo being taken.
+        if (retake == null) MainTabs(MainTab.CAMERA, enabled = !busy) { openScans() } else RetakeBar(retake.number, !busy, cancelRetake)
     }
+}
+
+/** The page that is taken again: its id and the number the user knows it by. */
+class Retake(val id: String, val number: Int)
+
+@Composable
+private fun RetakeBar(number: Int, enabled: Boolean, cancel: () -> Unit) = Row(
+    Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).heightIn(min = 80.dp).padding(start = 24.dp, end = 12.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Text(stringResource(R.string.retake_page, number), Modifier.weight(1f), color = Color.White, style = MaterialTheme.typography.titleMedium)
+    TextButton(cancel, enabled = enabled, colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) { Text(stringResource(R.string.cancel)) }
 }
 
 @Composable
@@ -143,7 +181,8 @@ private fun PagesButton(count: Int, onClick: () -> Unit, modifier: Modifier, ena
     FilledTonalButton(onClick, modifier, enabled) { Text(pluralStringResource(R.plurals.pages, count, count)) }
 
 @Composable
-private fun LiveCamera(model: CameraViewModel, pageCount: Int, openPages: () -> Unit) {
+private fun LiveCamera(model: CameraViewModel, pageCount: Int, openPages: () -> Unit, replaceId: String?) {
+    val replacing by rememberUpdatedState(replaceId)
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val frame by model.frame.collectAsStateWithLifecycle()
@@ -200,11 +239,12 @@ private fun LiveCamera(model: CameraViewModel, pageCount: Int, openPages: () -> 
 
     fun shoot() {
         val photo = model.startPhoto() ?: return
+        val replace = replacing
         capture.takePicture(
             ImageCapture.OutputFileOptions.Builder(photo).build(),
             ContextCompat.getMainExecutor(context),
             object : ImageCapture.OnImageSavedCallback {
-                override fun onImageSaved(results: ImageCapture.OutputFileResults) = model.photoTaken(photo)
+                override fun onImageSaved(results: ImageCapture.OutputFileResults) = model.photoTaken(photo, replace)
                 override fun onError(exception: ImageCaptureException) = model.photoFailed(photo)
             },
         )

@@ -12,8 +12,8 @@ import java.util.UUID
 /** Takes a new photo into the draft. The corners are found again here, on far more pixels than the live frame has. */
 class PhotoIntake(private val draft: DraftStore, private val detector: DocumentDetector, private val renderer: PageRenderer) {
 
-    /** Returns the id of the new page. A photo that cannot be read is deleted and the exception passed on. */
-    suspend operator fun invoke(photo: File): String {
+    /** Returns the id of the new page, which takes the place of [replaceId] if there is one. A photo that cannot be read is deleted and the exception passed on. */
+    suspend operator fun invoke(photo: File, replaceId: String? = null): String {
         val page = try {
             withContext(Dispatchers.Default) {
                 val (width, height) = renderer.uprightSize(photo)
@@ -26,7 +26,7 @@ class PhotoIntake(private val draft: DraftStore, private val detector: DocumentD
             photo.delete()
             throw e
         }
-        draft.add(page)
+        if (replaceId == null) draft.add(page) else draft.replace(replaceId, page)
         return page.id
     }
 }

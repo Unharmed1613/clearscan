@@ -43,10 +43,8 @@
 
     <string name="saving_page">Seite %1$d von %2$d wird gespeichert</string>
     <string name="saved">PDF gespeichert</string>
-    <string name="open_pdf">Öffnen</string>
-    <string name="no_viewer">Auf diesem Handy gibt es keine App, die PDFs anzeigt. Die Datei ist gespeichert.</string>
     <string name="no_space">Nicht genug Speicherplatz. Schaffe Platz und speichere noch einmal. Dein Scan ist noch da.</string>
-    <string name="save_failed">Die PDF konnte nicht gespeichert werden. Versuche es noch einmal oder wähle einen anderen Ort. Dein Scan ist noch da.</string>
+    <string name="save_failed">Die PDF konnte nicht gespeichert werden. Versuche es noch einmal. Dein Scan ist noch da.</string>
     <string name="storage_failed">Die Änderung ließ sich nicht speichern. Schaffe Platz und versuche es noch einmal.</string>
     <string name="no_picker">Auf diesem Handy fehlt die Dateien-App, deshalb gibt es keinen Speicherort. Aktiviere sie in den Systemeinstellungen.</string>
 
@@ -84,4 +82,40 @@
     <string name="export_no_space">Nicht genug Speicherplatz. Schaffe Platz und versuche es noch einmal.</string>
     <string name="export_failed">Die PDF ließ sich dort nicht speichern. Versuche es noch einmal oder wähle einen anderen Ort.</string>
     <string name="share_failed">Die PDF ließ sich nicht weitergeben. Schaffe Platz und versuche es noch einmal.</string>
+
+    <!-- Scans -->
+    <string name="save">Speichern</string>
+    <string name="name">Name</string>
+    <string name="tab_scan">Scannen</string>
+    <string name="tab_scans">Scans</string>
+    <string name="more_for">Mehr zu %1$s</string>
+    <string name="rename_title">Scan umbenennen</string>
+    <string name="delete_scan_title">„%1$s“ löschen?</string>
+    <string name="delete_scan_text">Der Scan wird von diesem Handy entfernt.</string>
+    <string name="local_hint">Deine Scans liegen nur auf diesem Handy. Wenn du clearscan deinstallierst, werden sie gelöscht.</string>
+    <string name="understood">Verstanden</string>
+    <string name="no_scans">Hier erscheinen deine gespeicherten Scans.</string>
+    <string name="scan_letter">Brief scannen</string>
+    <string name="default_app">PDFs mit clearscan öffnen</string>
+    <string name="scan_gone">Diesen Scan gibt es nicht mehr.</string>
+    <string name="default_steps">Tippe in einer beliebigen App auf eine PDF, zum Beispiel in Dateien oder in einer Mail. Wähle clearscan und dann „Immer“.</string>
+    <string name="default_is_clearscan">PDFs öffnen sich schon mit clearscan. Manche Apps zeigen PDFs trotzdem selbst an, darauf hat Android keinen Einfluss.</string>
+    <string name="default_other">Im Moment öffnet %1$s deine PDFs. Hebe das zuerst in den Einstellungen dieser App auf, unter „Standardmäßig öffnen“.</string>
+    <string name="default_settings">Zu den Einstellungen</string>
+
+    <!-- Filters and order of the pages -->
+    <string name="filter">Filter</string>
+    <string name="filter_is">Filter: %1$s</string>
+    <string name="filter_color">Farbe</string>
+    <string name="filter_gray">Graustufen</string>
+    <string name="filter_bw">Schwarzweiß</string>
+    <string name="filter_none">Original</string>
+    <string name="filter_all">Für alle Seiten</string>
+    <string name="filter_preview">Fertige Seite</string>
+    <string name="page_order">Reihenfolge</string>
+    <string name="page_title">Seite %1$d</string>
+    <string name="move_forward">Seite %1$d nach vorn</string>
+    <string name="move_back">Seite %1$d nach hinten</string>
+    <string name="retake">Neu aufnehmen</string>
+    <string name="retake_page">Seite %1$d neu aufnehmen</string>
 </resources>

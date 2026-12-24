@@ -1,34 +1,38 @@
 package eu.clearscan.app.ui
 
-import android.content.Intent
 import android.graphics.Bitmap
-import android.net.Uri
+import android.graphics.Color
+import androidx.compose.ui.graphics.asAndroidBitmap
 import eu.clearscan.app.R
-import eu.clearscan.app.appContext
 import eu.clearscan.app.core.geometry.Corner
 import eu.clearscan.app.core.geometry.PageFormat
 import eu.clearscan.app.core.geometry.Quad
 import eu.clearscan.app.draft.DraftPage
 import eu.clearscan.app.draft.DraftStore
+import eu.clearscan.app.draft.PageFilter
 import eu.clearscan.app.freshDir
 import eu.clearscan.app.imaging.PageRenderer
-import eu.clearscan.app.save.SavePdf
+import eu.clearscan.app.save.SaveScan
+import eu.clearscan.app.scans.ScanStore
 import eu.clearscan.app.ui.edit.EditViewModel
 import eu.clearscan.app.ui.edit.Message
-import eu.clearscan.app.ui.edit.viewPdf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
 class EditViewModelTest {
     private val root = freshDir("edit-test")
     private val draft = DraftStore(root)
-    private val model = EditViewModel(draft, PageRenderer(), SavePdf(appContext, draft, PageRenderer(), File(root, "work")))
+    private val scans = ScanStore(File(root, "scans"))
+    private val model = EditViewModel(draft, PageRenderer(), SaveScan(draft, PageRenderer(), scans, File(root, "work")))
     private val page = DraftPage("a", "a.jpg", 300, 400, Quad.FULL)
 
     @Test fun quickEditsOnTheSameSnapshotAllCount() = runBlocking {
@@ -96,20 +100,89 @@ class EditViewModelTest {
         assertEquals(page, draft.pages.value.single())
     }
 
-    @Test fun savedPdfCanBeOpened() = runBlocking {
-        draft.photoFile(page).outputStream().use { Bitmap.createBitmap(300, 400, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.JPEG, 90, it) }
+    @Test fun filterCanBeUndone() = runBlocking {
         draft.add(page)
-        val target = Uri.fromFile(File(root, "letter.pdf").apply { createNewFile() })
-        withContext(Dispatchers.Main) { model.save(target) }
-        assertEquals(Message(R.string.saved, target), withTimeout(20_000) { model.finished.first() })
+        withContext(Dispatchers.Main) { model.setFilter(page, PageFilter.GRAY) }
+        withTimeout(3000) { model.undoable.first { page.id in it } }
+        assertEquals(PageFilter.GRAY, draft.pages.value.single().filter)
+        withContext(Dispatchers.Main) { model.undo(page) }
+        stored(page)
+        Unit
     }
 
-    @Test fun viewIntentLetsTheOtherAppReadThePdf() {
-        val uri = Uri.parse("content://files/letter.pdf")
-        val intent = viewPdf(uri)
-        assertEquals(Intent.ACTION_VIEW, intent.action)
-        assertEquals(uri, intent.data); assertEquals("application/pdf", intent.type)
-        assertEquals(Intent.FLAG_GRANT_READ_URI_PERMISSION, intent.flags)
+    @Test fun filterForAllChangesEveryPageAndEachCanBeUndone() = runBlocking {
+        val other = page.copy(id = "b", photo = "b.jpg", filter = PageFilter.NONE)
+        draft.add(page); draft.add(other)
+        withContext(Dispatchers.Main) { model.setFilterForAll(PageFilter.BLACK_WHITE) }
+        withTimeout(3000) { model.undoable.first { it == setOf("a", "b") } }
+        assertEquals(listOf(PageFilter.BLACK_WHITE, PageFilter.BLACK_WHITE), draft.pages.value.map { it.filter })
+        withContext(Dispatchers.Main) { model.undo(other) }
+        withTimeout(3000) { model.undoable.first { it == setOf("a") } }
+        assertEquals(listOf(PageFilter.BLACK_WHITE, PageFilter.NONE), draft.pages.value.map { it.filter })
+    }
+
+    @Test fun sameFilterAddsNoUndoStep() = runBlocking {
+        draft.add(page)
+        withContext(Dispatchers.Main) { model.setFilter(page, page.filter); model.setFilterForAll(page.filter); model.rotate(page) }
+        withTimeout(3000) { model.undoable.first { page.id in it } }
+        withContext(Dispatchers.Main) { model.undo(page) }
+        withTimeout(3000) { model.undoable.first { it.isEmpty() } }
+        assertEquals(page, draft.pages.value.single())
+    }
+
+    @Test fun previewShowsTheFilter() = runBlocking {
+        draft.photoFile(page).outputStream().use { Bitmap.createBitmap(300, 400, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.rgb(200, 20, 20)) }.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+        fun tone(filter: PageFilter) = runBlocking { model.preview(page.copy(filter = filter))!!.asAndroidBitmap().let { it.getPixel(it.width / 2, it.height / 2) } }
+        val color = tone(PageFilter.NONE); val gray = tone(PageFilter.GRAY)
+        assertTrue(Color.red(color) > Color.blue(color) + 50); assertEquals(Color.red(gray), Color.blue(gray))
+    }
+
+    @Test fun previewOfAMissingPhotoIsNull() = runBlocking { assertNull(model.preview(page)) }
+
+    private suspend fun abc() = listOf("a", "b", "c").forEach { draft.add(page.copy(id = it, photo = "$it.jpg")) }
+    private suspend fun order(expected: String) = withTimeout(3000) { draft.pages.first { list -> list.joinToString("") { it.id } == expected } }
+
+    @Test fun quickMovesAllCount() = runBlocking {
+        abc()
+        withContext(Dispatchers.Main) { model.movePage("a", 1); model.movePage("a", 1) }
+        order("bca")
+        Unit
+    }
+
+    @Test fun firstPageCannotMoveForward() = runBlocking {
+        abc()
+        withContext(Dispatchers.Main) { model.movePage("a", -1); model.movePage("c", 1); model.movePage("gone", 1); model.movePage("c", -1) }
+        order("acb")
+        Unit
+    }
+
+    /** The old photo is gone, so nothing may lead back to it. */
+    @Test fun retakenPageHasNothingToUndo() = runBlocking {
+        draft.add(page)
+        withContext(Dispatchers.Main) { model.rotate(page) }
+        withTimeout(3000) { model.undoable.first { page.id in it } }
+        val new = page.copy(id = "new", photo = "new.jpg")
+        draft.replace(page.id, new)
+        assertFalse(withTimeout(3000) { "new" in model.undoable.first() })
+        withContext(Dispatchers.Main) { model.undo(page); model.undo(new); model.movePage("new", 1) }
+        withTimeout(3000) { model.undoable.first { it.isEmpty() } }
+        assertEquals(listOf(new), draft.pages.value)
+    }
+
+    @Test fun savedScanIsReported() = runBlocking {
+        draft.photoFile(page).outputStream().use { Bitmap.createBitmap(300, 400, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.JPEG, 90, it) }
+        draft.add(page)
+        withContext(Dispatchers.Main) { model.save("Brief") }
+        val message = withTimeout(20_000) { model.finished.first() }
+        assertEquals(Message(R.string.saved, scans.scans.value.single().id), message)
+        assertEquals("Brief", scans.scans.value.single().name)
+    }
+
+    @Test fun failedSaveNamesNoScan() = runBlocking {
+        draft.add(page)
+        withContext(Dispatchers.Main) { model.save("Brief") }
+        assertEquals(Message(R.string.save_failed), withTimeout(20_000) { model.finished.first() })
+        assertEquals(listOf(page), draft.pages.value)
     }
 
     @Test fun fullStorageGivesAMessage() = runBlocking {

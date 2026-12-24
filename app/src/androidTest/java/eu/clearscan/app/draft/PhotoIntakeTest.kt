@@ -39,4 +39,30 @@ class PhotoIntakeTest {
         try { intake(photo); fail() } catch (_: IOException) { }
         assertTrue(draft.pages.value.isEmpty()); assertTrue(!photo.exists())
     }
+
+    private fun photo() = draft.newPhotoFile().also { PaperScene(130, paper = 130, text = false).savePhoto(it, 300, 400) }
+
+    @Test fun retakenPageKeepsPlaceAndFilter() = runBlocking {
+        val ids = List(3) { intake(photo()) }
+        draft.update(ids[1]) { it.copy(filter = PageFilter.GRAY, rotation = 90) }
+        val old = draft.photoFile(draft.pages.value[1])
+        val new = intake(photo(), replaceId = ids[1])
+        assertEquals(listOf(ids[0], new, ids[2]), draft.pages.value.map { it.id })
+        assertEquals(PageFilter.GRAY, draft.pages.value[1].filter); assertEquals(0, draft.pages.value[1].rotation)
+        assertTrue(new !in ids); assertTrue(!old.exists()); assertTrue(draft.photoFile(draft.pages.value[1]).exists())
+    }
+
+    @Test fun retakeOfADeletedPageIsAdded() = runBlocking {
+        val ids = List(2) { intake(photo()) }
+        draft.remove(ids[0])
+        val new = intake(photo(), replaceId = ids[0])
+        assertEquals(listOf(ids[1], new), draft.pages.value.map { it.id })
+    }
+
+    @Test fun unreadableRetakeKeepsTheOldPage() = runBlocking {
+        val id = intake(photo())
+        val before = draft.pages.value
+        try { intake(draft.newPhotoFile().apply { writeText("no jpeg") }, replaceId = id); fail() } catch (_: IOException) { }
+        assertEquals(before, draft.pages.value); assertTrue(draft.photoFile(before[0]).exists())
+    }
 }

@@ -7,6 +7,14 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
+    <!-- To see which app opens PDFs at the moment. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="content" android:mimeType="application/pdf" />
+        </intent>
+    </queries>
+
     <!-- allowBackup only opens the direct move to a new phone, for the saved scans. The rules keep everything out of a Google backup. -->
     <application
         android:name=".ClearscanApp"

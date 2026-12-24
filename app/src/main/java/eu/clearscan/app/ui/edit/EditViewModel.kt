@@ -1,9 +1,7 @@
 package eu.clearscan.app.ui.edit
 
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Matrix
-import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
@@ -14,9 +12,10 @@ import eu.clearscan.app.core.geometry.Quad
 import eu.clearscan.app.core.geometry.toA4
 import eu.clearscan.app.draft.DraftPage
 import eu.clearscan.app.draft.DraftStore
+import eu.clearscan.app.draft.PageFilter
 import eu.clearscan.app.imaging.PageRenderer
-import eu.clearscan.app.save.SavePdf
-import eu.clearscan.app.save.SavePdfResult
+import eu.clearscan.app.save.SaveResult
+import eu.clearscan.app.save.SaveScan
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -31,21 +30,17 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
-/** [text] is a string resource. [pdf] is the file that has just been saved, if there is one to open. */
-data class Message(val text: Int, val pdf: Uri? = null)
-
-/** Shows [pdf] in the app the user has for PDFs, which may only read it. */
-fun viewPdf(pdf: Uri): Intent =
-    Intent(Intent.ACTION_VIEW).setDataAndType(pdf, "application/pdf").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+/** [text] is a string resource. [scanId] names the scan that has just been saved, if there is one. */
+data class Message(val text: Int, val scanId: String? = null)
 
 class EditViewModel(
     private val draft: DraftStore,
     private val renderer: PageRenderer,
-    private val savePdf: SavePdf,
+    private val saveScan: SaveScan,
 ) : ViewModel() {
     private val _saving = MutableStateFlow<Pair<Int, Int>?>(null)
 
-    /** Finished pages and all pages while the PDF is written, else null. */
+    /** Finished pages and all pages while the scan is saved, else null. */
     val saving: StateFlow<Pair<Int, Int>?> = _saving
     private val _finished = Channel<Message>(Channel.BUFFERED)
 
@@ -57,6 +52,7 @@ class EditViewModel(
 
     /** Keeps the draft and [history] in step when edits follow each other quickly. */
     private val editing = Mutex()
+    private val previewing = Mutex()
 
     /** Ids of the pages with a change that can be taken back. */
     val undoable: Flow<Set<String>> = history.map { it.keys }
@@ -75,6 +71,14 @@ class EditViewModel(
         }
     }
 
+    fun setFilter(page: DraftPage, filter: PageFilter) = change(page) { it.copy(filter = filter) }
+
+    /** Can be taken back on each page by itself. */
+    fun setFilterForAll(filter: PageFilter) = edit { draft.pages.value.forEach { apply(it) { stored -> stored.copy(filter = filter) } } }
+
+    /** [by] is -1 or 1. */
+    fun movePage(id: String, by: Int) = edit { draft.moveBy(id, by) }
+
     /** Takes back the last change to [page]. */
     fun undo(page: DraftPage) = edit {
         val steps = history.value[page.id] ?: return@edit
@@ -87,7 +91,9 @@ class EditViewModel(
     fun discard() = edit { draft.clear(); history.value = emptyMap() }
 
     /** An edit of one page that can be taken back. */
-    private fun change(page: DraftPage, edit: (DraftPage) -> DraftPage) = edit {
+    private fun change(page: DraftPage, edit: (DraftPage) -> DraftPage) = edit { apply(page, edit) }
+
+    private suspend fun apply(page: DraftPage, edit: (DraftPage) -> DraftPage) {
         var before: DraftPage? = null
         draft.update(page.id) { stored -> edit(stored).also { if (it != stored) before = stored } }
         before?.let { remember(page.id, history.value[page.id].orEmpty() + it) }
@@ -105,12 +111,20 @@ class EditViewModel(
     }
 
     /** The photo turned as the page will be, or null if it cannot be read. */
-    suspend fun image(page: DraftPage): ImageBitmap? = withContext(Dispatchers.Default) {
+    suspend fun image(page: DraftPage): ImageBitmap? = load {
+        val photo = renderer.photo(draft.photoFile(page), LONG_SIDE)
+        val turn = Matrix().apply { postRotate(page.rotation.toFloat()) }
+        val turned = if (page.rotation == 0) photo else Bitmap.createBitmap(photo, 0, 0, photo.width, photo.height, turn, true)
+        turned.asImageBitmap()
+    }
+
+    /** The page as it will be in the PDF. One at a time: choices that are out of date by then never start. */
+    suspend fun preview(page: DraftPage): ImageBitmap? =
+        previewing.withLock { load { renderer.preview(draft.photoFile(page), page, PREVIEW_SIDE).asImageBitmap() } }
+
+    private suspend fun load(image: () -> ImageBitmap): ImageBitmap? = withContext(Dispatchers.Default) {
         try {
-            val photo = renderer.photo(draft.photoFile(page), LONG_SIDE)
-            val turn = Matrix().apply { postRotate(page.rotation.toFloat()) }
-            val turned = if (page.rotation == 0) photo else Bitmap.createBitmap(photo, 0, 0, photo.width, photo.height, turn, true)
-            turned.asImageBitmap()
+            image()
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -118,16 +132,16 @@ class EditViewModel(
         }
     }
 
-    fun save(target: Uri) {
+    fun save(name: String) {
         if (!_saving.compareAndSet(null, 0 to draft.pages.value.size)) return
         viewModelScope.launch {
             try {
-                val result = savePdf(target) { done, total -> _saving.value = done to total }
+                val result = saveScan(name) { done, total -> _saving.value = done to total }
                 _finished.send(
                     when (result) {
-                        SavePdfResult.Done -> Message(R.string.saved, target)
-                        SavePdfResult.NoSpace -> Message(R.string.no_space)
-                        SavePdfResult.Failed -> Message(R.string.save_failed)
+                        is SaveResult.Done -> Message(R.string.saved, result.scan.id)
+                        SaveResult.NoSpace -> Message(R.string.no_space)
+                        SaveResult.Failed -> Message(R.string.save_failed)
                     },
                 )
             } finally {
@@ -136,5 +150,8 @@ class EditViewModel(
         }
     }
 
-    private companion object { const val LONG_SIDE = 1600 }
+    private companion object {
+        const val LONG_SIDE = 1600
+        const val PREVIEW_SIDE = 1000
+    }
 }

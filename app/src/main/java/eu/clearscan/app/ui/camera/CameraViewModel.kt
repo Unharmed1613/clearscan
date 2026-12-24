@@ -77,8 +77,8 @@ class CameraViewModel(
         settings.autoShutter = on
     }
 
-    /** The page was deleted, most likely to take it again. */
-    fun photoDeleted() = shutter.allowSameSheet()
+    /** The page was deleted or is to be taken again, so the same sheet may come once more. */
+    fun allowSameSheet() = shutter.allowSameSheet()
 
     /** The file for the next photo, or null while one is still being taken. */
     fun startPhoto(): File? {
@@ -94,11 +94,11 @@ class CameraViewModel(
         _problem.trySend(Unit)
     }
 
-    fun photoTaken(photo: File) {
+    fun photoTaken(photo: File, replaceId: String? = null) {
         viewModelScope.launch {
             try {
                 // Leaving the app right after the shutter must not cost the photo.
-                _added.send(withContext(NonCancellable) { intake(photo) })
+                _added.send(withContext(NonCancellable) { intake(photo, replaceId) })
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {

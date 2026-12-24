@@ -10,10 +10,14 @@ import eu.clearscan.app.freshDir
 import eu.clearscan.app.imaging.DocumentDetector
 import eu.clearscan.app.imaging.GrayImage
 import eu.clearscan.app.imaging.PageRenderer
+import eu.clearscan.app.imaging.PaperScene
 import eu.clearscan.app.ui.camera.CameraViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -47,5 +51,20 @@ class CameraViewModelTest {
         val next = model().apply { autoAllowed = true }
         assertFalse(next.auto.value)
         assertEquals(0, photos(next))
+    }
+
+    private fun page(model: CameraViewModel, replaceId: String?): String = runBlocking {
+        val photo = model.startPhoto()!!
+        PaperScene(130, paper = 130, text = false).savePhoto(photo, 300, 400)
+        withContext(Dispatchers.Main) { model.photoTaken(photo, replaceId) }
+        withTimeout(10_000) { model.added.first() }
+    }
+
+    @Test fun retakenPhotoReplacesItsPage() {
+        val model = model()
+        val old = page(model, null)
+        runBlocking { withTimeout(3000) { model.busy.first { !it } } }
+        val new = page(model, old)
+        assertEquals(listOf(new), draft.pages.value.map { it.id })
     }
 }

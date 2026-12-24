@@ -10,6 +10,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -23,9 +25,12 @@ import eu.clearscan.app.core.geometry.Corner
 import eu.clearscan.app.core.geometry.PageFormat
 import eu.clearscan.app.core.geometry.Quad
 import eu.clearscan.app.draft.DraftPage
+import eu.clearscan.app.draft.PageFilter
 import eu.clearscan.app.ui.edit.CornerEditor
 import eu.clearscan.app.ui.edit.EditActions
 import eu.clearscan.app.ui.edit.EditScreen
+import eu.clearscan.app.ui.edit.FilterSheet
+import eu.clearscan.app.ui.edit.PagesSheet
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -107,7 +112,7 @@ class EditScreenTest {
     }
 
     private fun screen(saving: Pair<Int, Int>? = null, actions: EditActions = EditActions(), canUndo: Boolean = false) =
-        rule.setContent { EditScreen(pages, "b", { image }, saving, actions, canUndo) }
+        rule.setContent { EditScreen(pages, "b", { image }, saving, actions, canUndo, preview = { image }) }
 
     @Test fun buttonsDoWhatTheySay() {
         val calls = mutableListOf<String>()
@@ -136,5 +141,64 @@ class EditScreenTest {
         screen(saving = 1 to 2)
         rule.onNodeWithText(appContext.getString(R.string.saving_page, 2, 2)).assertIsDisplayed()
         rule.onNodeWithText(appContext.getString(R.string.add_page)).assertIsNotEnabled()
+    }
+
+    private fun text(id: Int, vararg args: Any) = appContext.getString(id, *args)
+
+    @Test fun filterButtonNamesTheFilterAndOpensTheSheet() {
+        val calls = mutableListOf<PageFilter>()
+        screen(actions = EditActions(setFilter = { _, filter -> calls += filter }))
+        rule.onNodeWithText(text(R.string.filter_color)).performClick()
+        rule.onNodeWithText(text(R.string.filter_gray)).performClick()
+        rule.runOnIdle { assertEquals(listOf(PageFilter.GRAY), calls) }
+    }
+
+    @Test fun allPagesIsOfferedOnlyFromTwoPages() {
+        var count by mutableStateOf(1)
+        val all = mutableListOf<PageFilter>()
+        rule.setContent { FilterSheet(pages[0].copy(filter = PageFilter.GRAY), { image }, count, {}, { all += it }) { } }
+        rule.onNodeWithText(text(R.string.filter_all)).assertDoesNotExist()
+        rule.runOnIdle { count = 2 }
+        rule.onNodeWithText(text(R.string.filter_all)).performClick()
+        rule.runOnIdle { assertEquals(listOf(PageFilter.GRAY), all) }
+    }
+
+    @Test fun sheetShowsTheChosenFilter() {
+        var page by mutableStateOf(pages[0].copy(filter = PageFilter.BLACK_WHITE))
+        rule.setContent { FilterSheet(page, { image }, 1, { page = page.copy(filter = it) }, {}) { } }
+        rule.onNodeWithText(text(R.string.filter_bw)).assertIsSelected()
+        rule.onNodeWithText(text(R.string.filter_none)).performClick()
+        rule.onNodeWithText(text(R.string.filter_none)).assertIsSelected()
+        rule.onNodeWithText(text(R.string.filter_bw)).assertIsNotSelected()
+    }
+
+    @Test fun pagesAreMovedWithButtons() {
+        val moves = mutableListOf<String>()
+        rule.setContent { PagesSheet(pages, { image }, { page, by -> moves += "${page.id} $by" }, {}) { } }
+        rule.onNodeWithContentDescription(text(R.string.move_forward, 1)).assertIsNotEnabled()
+        rule.onNodeWithContentDescription(text(R.string.move_back, 2)).assertIsNotEnabled()
+        rule.onNodeWithContentDescription(text(R.string.move_forward, 2)).performClick()
+        rule.onNodeWithContentDescription(text(R.string.move_back, 1)).performClick()
+        rule.runOnIdle { assertEquals(listOf("b -1", "a 1"), moves) }
+    }
+
+    @Test fun pageNumberOpensTheOrder() {
+        val opened = mutableListOf<String>()
+        screen(actions = EditActions(open = { opened += it }))
+        rule.onNodeWithText(text(R.string.page_of, 2, 2)).performClick()
+        rule.onNodeWithText(text(R.string.page_order)).assertIsDisplayed()
+        rule.onNodeWithText(text(R.string.page_title, 1)).performClick()
+        rule.runOnIdle { assertEquals(listOf("a"), opened) }
+    }
+
+    @Test fun menuOffersToRetakeAndDelete() {
+        val calls = mutableListOf<String>()
+        screen(actions = EditActions(retake = { calls += "retake ${it.id}" }, delete = { calls += "delete ${it.id}" }))
+        rule.onNodeWithContentDescription(text(R.string.more)).performClick()
+        rule.onNodeWithText(text(R.string.retake)).performClick()
+        rule.onNodeWithContentDescription(text(R.string.more)).performClick()
+        rule.onNodeWithText(text(R.string.delete_page)).performClick()
+        rule.onNodeWithText(text(R.string.delete)).performClick()
+        rule.runOnIdle { assertEquals(listOf("retake b", "delete b"), calls) }
     }
 }

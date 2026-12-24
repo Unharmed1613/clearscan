@@ -1,8 +1,5 @@
 package eu.clearscan.app.ui.edit
 
-import android.content.ActivityNotFoundException
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,6 +17,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -37,12 +36,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -51,6 +53,8 @@ import eu.clearscan.app.core.geometry.PageFormat
 import eu.clearscan.app.core.geometry.Quad
 import eu.clearscan.app.core.name.defaultName
 import eu.clearscan.app.draft.DraftPage
+import eu.clearscan.app.draft.PageFilter
+import eu.clearscan.app.ui.save.SaveDialog
 import java.time.LocalDate
 
 class EditActions(
@@ -59,6 +63,10 @@ class EditActions(
     val rotate: (DraftPage) -> Unit = {},
     val setCorners: (DraftPage, Quad) -> Unit = { _, _ -> },
     val setFormat: (DraftPage, PageFormat) -> Unit = { _, _ -> },
+    val setFilter: (DraftPage, PageFilter) -> Unit = { _, _ -> },
+    val setFilterForAll: (PageFilter) -> Unit = {},
+    val move: (DraftPage, Int) -> Unit = { _, _ -> },
+    val retake: (DraftPage) -> Unit = {},
     val undo: (DraftPage) -> Unit = {},
     val delete: (DraftPage) -> Unit = {},
     val addPage: () -> Unit = {},
@@ -66,15 +74,18 @@ class EditActions(
 )
 
 @Composable
-fun EditRoute(model: EditViewModel, pages: List<DraftPage>, pageId: String, open: (String) -> Unit, toCamera: () -> Unit, deleted: () -> Unit) {
+fun EditRoute(
+    model: EditViewModel,
+    pages: List<DraftPage>,
+    pageId: String,
+    open: (String) -> Unit,
+    toCamera: () -> Unit,
+    retake: (DraftPage) -> Unit,
+    deleted: () -> Unit,
+) {
     val saving by model.saving.collectAsStateWithLifecycle()
     val undoable by model.undoable.collectAsStateWithLifecycle(emptySet())
-    var noPicker by remember { mutableStateOf(false) }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { target ->
-        // Cancelled: the draft simply stays open.
-        if (target != null) model.save(target)
-    }
-    val word = stringResource(R.string.letter)
+    var naming by rememberSaveable { mutableStateOf(false) }
     EditScreen(
         pages, pageId, model::image, saving,
         EditActions(
@@ -83,6 +94,10 @@ fun EditRoute(model: EditViewModel, pages: List<DraftPage>, pageId: String, open
             rotate = model::rotate,
             setCorners = model::setCorners,
             setFormat = model::setFormat,
+            setFilter = model::setFilter,
+            setFilterForAll = model::setFilterForAll,
+            move = { page, by -> model.movePage(page.id, by) },
+            retake = retake,
             undo = model::undo,
             delete = { page ->
                 val i = pages.indexOf(page)
@@ -92,21 +107,12 @@ fun EditRoute(model: EditViewModel, pages: List<DraftPage>, pageId: String, open
                 if (next != null) open(next.id) else toCamera()
             },
             addPage = toCamera,
-            save = {
-                try {
-                    picker.launch(defaultName(LocalDate.now(), word) + ".pdf")
-                } catch (_: ActivityNotFoundException) {
-                    noPicker = true
-                }
-            },
+            save = { naming = true },
         ),
         canUndo = pageId in undoable,
+        preview = model::preview,
     )
-    if (noPicker) AlertDialog(
-        onDismissRequest = { noPicker = false },
-        confirmButton = { TextButton({ noPicker = false }) { Text(stringResource(android.R.string.ok)) } },
-        text = { Text(stringResource(R.string.no_picker)) },
-    )
+    if (naming) SaveDialog(defaultName(LocalDate.now(), stringResource(R.string.letter)), { model.save(it); naming = false }) { naming = false }
 }
 
 @Composable
@@ -117,21 +123,36 @@ fun EditScreen(
     saving: Pair<Int, Int>?,
     actions: EditActions,
     canUndo: Boolean = false,
+    preview: suspend (DraftPage) -> ImageBitmap? = load,
 ) {
     val index = pages.indexOfFirst { it.id == pageId }
     val page = pages.getOrNull(index) ?: return
     val enabled = saving == null
     var deleting by remember { mutableStateOf(false) }
+    var filtering by rememberSaveable { mutableStateOf(false) }
+    var ordering by rememberSaveable { mutableStateOf(false) }
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
         Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).safeDrawingPadding()) {
             Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Tool(R.drawable.ic_back, R.string.back, enabled, actions.back)
                 Row(Modifier.weight(1f), Arrangement.Center, Alignment.CenterVertically) {
                     if (pages.size > 1) Tool(R.drawable.ic_previous, R.string.previous_page, enabled && index > 0) { actions.open(pages[index - 1].id) }
-                    Text(stringResource(R.string.page_of, index + 1, pages.size), style = MaterialTheme.typography.titleMedium)
+                    val number = stringResource(R.string.page_of, index + 1, pages.size)
+                    if (pages.size == 1) Text(number, style = MaterialTheme.typography.titleMedium)
+                    else TextButton({ ordering = true }, Modifier.weight(1f, fill = false).heightIn(min = 48.dp), enabled) {
+                        Text(number, color = LocalContentColor.current, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                    }
                     if (pages.size > 1) Tool(R.drawable.ic_next, R.string.next_page, enabled && index < pages.lastIndex) { actions.open(pages[index + 1].id) }
                 }
-                Tool(R.drawable.ic_delete, R.string.delete_page, enabled) { deleting = true }
+                Box {
+                    var open by remember { mutableStateOf(false) }
+                    Tool(R.drawable.ic_more, R.string.more, enabled) { open = true }
+                    DropdownMenu(open, { open = false }) {
+                        DropdownMenuItem({ Text(stringResource(R.string.retake)) }, { open = false; actions.retake(page) })
+                        if (pages.size > 1) DropdownMenuItem({ Text(stringResource(R.string.page_order)) }, { open = false; ordering = true })
+                        DropdownMenuItem({ Text(stringResource(R.string.delete_page)) }, { open = false; deleting = true })
+                    }
+                }
             }
             Photo(page, load, enabled, actions.setCorners, Modifier.weight(1f).fillMaxWidth())
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -164,6 +185,13 @@ fun EditScreen(
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.rotate))
                     }
+                    val chosen = stringResource(page.filter.label)
+                    val description = stringResource(R.string.filter_is, chosen)
+                    TextButton({ filtering = true }, Modifier.heightIn(min = 48.dp).semantics { contentDescription = description }) {
+                        Icon(painterResource(R.drawable.ic_filter), null, Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(chosen)
+                    }
                 }
             } else {
                 val (done, total) = saving
@@ -178,6 +206,10 @@ fun EditScreen(
             }
         }
     }
+    if (filtering) FilterSheet(
+        page, preview, pages.size, { actions.setFilter(page, it) }, { actions.setFilterForAll(it); filtering = false }, { filtering = false },
+    )
+    if (ordering) PagesSheet(pages, preview, actions.move, { ordering = false; actions.open(it.id) }) { ordering = false }
     if (deleting) AlertDialog(
         onDismissRequest = { deleting = false },
         confirmButton = { TextButton({ deleting = false; actions.delete(page) }) { Text(stringResource(R.string.delete)) } },

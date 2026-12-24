@@ -1,6 +1,5 @@
 package eu.clearscan.app
 
-import android.content.ActivityNotFoundException
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -9,14 +8,13 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,6 +22,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -34,13 +33,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import eu.clearscan.app.ui.MainTab
+import eu.clearscan.app.ui.MainTabs
 import eu.clearscan.app.ui.camera.CameraRoute
 import eu.clearscan.app.ui.camera.CameraViewModel
+import eu.clearscan.app.ui.camera.Retake
 import eu.clearscan.app.ui.edit.EditRoute
 import eu.clearscan.app.ui.edit.EditViewModel
-import eu.clearscan.app.ui.edit.viewPdf
+import eu.clearscan.app.ui.scans.ScansRoute
+import eu.clearscan.app.ui.scans.ScansViewModel
 import eu.clearscan.app.ui.theme.ClearscanTheme
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,46 +65,67 @@ class MainActivity : ComponentActivity() {
 private fun App(graph: Graph, showBars: (onCamera: Boolean) -> Unit) {
     val context = LocalContext.current
     val camera = viewModel { CameraViewModel(graph.draft, graph.detector, graph.intake, graph.settings) }
-    val edit = viewModel { EditViewModel(graph.draft, graph.renderer, graph.savePdf) }
+    val edit = viewModel { EditViewModel(graph.draft, graph.renderer, graph.saveScan) }
+    val scans = viewModel { ScansViewModel(context.applicationContext, graph.scans, graph.settings) }
     val pages by graph.draft.pages.collectAsStateWithLifecycle()
     val saving by edit.saving.collectAsStateWithLifecycle()
-    // The page being checked; null is the camera.
+    // The page being checked; null is the camera or the list.
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
+    // The page the next photo takes the place of.
+    var replacing by rememberSaveable { mutableStateOf<String?>(null) }
+    // The list of scans instead of the camera, while no page is being checked.
+    var listing by rememberSaveable { mutableStateOf(false) }
+    // The scan that offers sharing directly, until the user leaves the list.
+    var justSaved by rememberSaveable { mutableStateOf<String?>(null) }
     // If the system restored the page the user was on, there is nothing to ask.
-    var askAboutDraft by remember { mutableStateOf(graph.draftFromLastRun && editing == null && pages.isNotEmpty()) }
+    var askAboutDraft by remember { mutableStateOf(graph.draftFromLastRun && editing == null && replacing == null && pages.isNotEmpty()) }
     LaunchedEffect(Unit) { if (!askAboutDraft) graph.draftFromLastRun = false }
     val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
-    LaunchedEffect(Unit) { camera.added.collect { editing = it } }
+    LaunchedEffect(Unit) { camera.added.collect { editing = it; replacing = null } }
     LaunchedEffect(Unit) { camera.problem.collect { snackbar.showSnackbar(context.getString(R.string.photo_failed)) } }
     LaunchedEffect(Unit) {
-        // The latest message replaces an older one, so "Open" always belongs to the PDF just saved.
         edit.finished.collectLatest { message ->
-            val pdf = message.pdf
-            if (pdf == null) {
-                snackbar.showSnackbar(context.getString(message.text))
-                return@collectLatest
+            if (message.scanId != null) {
+                justSaved = message.scanId
+                editing = null
+                listing = true
             }
-            editing = null
-            val answer = snackbar.showSnackbar(context.getString(message.text), context.getString(R.string.open_pdf), duration = SnackbarDuration.Long)
-            if (answer == SnackbarResult.ActionPerformed) {
-                try {
-                    context.startActivity(viewPdf(pdf))
-                } catch (_: ActivityNotFoundException) {
-                    snackbar.showSnackbar(context.getString(R.string.no_viewer))
-                }
-            }
+            snackbar.showSnackbar(context.getString(message.text))
         }
     }
+    LaunchedEffect(Unit) { scans.messages.collectLatest { snackbar.showSnackbar(context.getString(it)) } }
 
     val page = pages.find { it.id == editing }
-    LaunchedEffect(page == null) { showBars(page == null) }
+    val onCamera = page == null && !listing
+    LaunchedEffect(onCamera) { showBars(onCamera) }
+    fun toCamera() { listing = false; justSaved = null; editing = null }
     Box(Modifier.fillMaxSize()) {
-        if (page == null) {
-            CameraRoute(camera, pageCount = pages.size, active = !askAboutDraft, openPages = { editing = pages.lastOrNull()?.id })
+        if (page != null) {
+            BackHandler { if (saving == null) toCamera() }
+            EditRoute(
+                edit, pages, page.id, open = { editing = it }, toCamera = ::toCamera,
+                retake = { camera.allowSameSheet(); replacing = it.id; editing = null; listing = false },
+                deleted = camera::allowSameSheet,
+            )
+        } else if (listing) {
+            BackHandler { toCamera() }
+            Column(Modifier.fillMaxSize()) {
+                Box(Modifier.weight(1f)) {
+                    ScansRoute(scans, justSaved, ::toCamera, tell = { scope.launch { snackbar.showSnackbar(context.getString(it)) } })
+                }
+                MainTabs(MainTab.SCANS) { toCamera() }
+            }
         } else {
-            BackHandler { if (saving == null) editing = null }
-            EditRoute(edit, pages, page.id, open = { editing = it }, toCamera = { editing = null }, deleted = camera::photoDeleted)
+            val retake = pages.indexOfFirst { it.id == replacing }.takeIf { it >= 0 }?.let { Retake(pages[it].id, it + 1) }
+            fun cancelRetake() { editing = replacing; replacing = null }
+            BackHandler(retake != null) { cancelRetake() }
+            CameraRoute(
+                camera, pages.size, active = !askAboutDraft,
+                openPages = { editing = pages.lastOrNull()?.id }, openScans = { listing = true },
+                retake, ::cancelRetake,
+            )
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(bottom = 112.dp))
     }

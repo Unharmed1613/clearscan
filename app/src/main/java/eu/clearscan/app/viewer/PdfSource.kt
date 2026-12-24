@@ -8,6 +8,8 @@ import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
 import eu.clearscan.app.core.name.pdfFileName
+import eu.clearscan.app.scans.Scan
+import eu.clearscan.app.scans.ScanStore
 import eu.clearscan.app.share.fileAddress
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -36,6 +38,15 @@ interface PdfSource {
 
 fun viewDir(context: Context) = File(context.cacheDir, "view")
 fun sharedDir(context: Context) = File(context.cacheDir, "shared")
+
+/** One of the app's own scans. Other apps get to read the file itself, a copy is not needed. */
+class StoredPdf(private val context: Context, private val store: ScanStore, private val scan: Scan) : PdfSource {
+    override val name get() = scan.name
+    override suspend fun descriptor(): ParcelFileDescriptor =
+        withContext(Dispatchers.IO) { ParcelFileDescriptor.open(store.pdf(scan.id), ParcelFileDescriptor.MODE_READ_ONLY) }
+    override fun stream(): InputStream = store.pdf(scan.id).inputStream()
+    override suspend fun shareable(): Uri = fileAddress(context, store.pdf(scan.id), scan.name)
+}
 
 /** A PDF of another app. Closing removes the copy that some of them need. */
 class ForeignPdf(private val context: Context, private val uri: Uri) : PdfSource, Closeable {

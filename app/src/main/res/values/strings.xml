@@ -46,10 +46,8 @@
 
     <string name="saving_page">Saving page %1$d of %2$d</string>
     <string name="saved">PDF saved</string>
-    <string name="open_pdf">Open</string>
-    <string name="no_viewer">No app on this phone can show PDFs. The file is saved.</string>
     <string name="no_space">Not enough storage. Free up some space and save again. Your scan is still here.</string>
-    <string name="save_failed">The PDF could not be saved. Try again or choose another location. Your scan is still here.</string>
+    <string name="save_failed">The PDF could not be saved. Try again. Your scan is still here.</string>
     <string name="storage_failed">The change could not be stored. Free up some space and try again.</string>
     <string name="no_picker">This phone has no file app, so there is no place to save to. Enable the Files app in the system settings.</string>
 
@@ -87,4 +85,40 @@
     <string name="export_no_space">Not enough storage. Free up some space and try again.</string>
     <string name="export_failed">The PDF could not be saved there. Try again or choose another location.</string>
     <string name="share_failed">The PDF could not be passed on. Free up some space and try again.</string>
+
+    <!-- Scans -->
+    <string name="save">Save</string>
+    <string name="name">Name</string>
+    <string name="tab_scan">Scan</string>
+    <string name="tab_scans">Scans</string>
+    <string name="more_for">More for %1$s</string>
+    <string name="rename_title">Rename scan</string>
+    <string name="delete_scan_title">Delete “%1$s”?</string>
+    <string name="delete_scan_text">The scan will be removed from this phone.</string>
+    <string name="local_hint">Your scans are only on this phone. If you uninstall clearscan, they are deleted.</string>
+    <string name="understood">Got it</string>
+    <string name="no_scans">Your saved scans appear here.</string>
+    <string name="scan_letter">Scan a letter</string>
+    <string name="default_app">Open PDFs with clearscan</string>
+    <string name="scan_gone">This scan is no longer there.</string>
+    <string name="default_steps">Tap a PDF in any app, for example in Files or in a mail. Choose clearscan and then “Always”.</string>
+    <string name="default_is_clearscan">PDFs already open with clearscan. Some apps still show PDFs themselves, Android has no influence on that.</string>
+    <string name="default_other">At the moment PDFs open with %1$s. First cancel this in the settings of that app, under “Open by default”.</string>
+    <string name="default_settings">To the settings</string>
+
+    <!-- Filters and order of the pages -->
+    <string name="filter">Filter</string>
+    <string name="filter_is">Filter: %1$s</string>
+    <string name="filter_color">Color</string>
+    <string name="filter_gray">Grayscale</string>
+    <string name="filter_bw">Black and white</string>
+    <string name="filter_none">Original</string>
+    <string name="filter_all">For all pages</string>
+    <string name="filter_preview">Finished page</string>
+    <string name="page_order">Page order</string>
+    <string name="page_title">Page %1$d</string>
+    <string name="move_forward">Move page %1$d forward</string>
+    <string name="move_back">Move page %1$d back</string>
+    <string name="retake">Take again</string>
+    <string name="retake_page">Take page %1$d again</string>
 </resources>

@@ -1,6 +1,7 @@
 package eu.clearscan.app
 
 import android.accessibilityservice.AccessibilityService
+import android.os.Bundle
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.platform.app.InstrumentationRegistry
@@ -30,6 +31,26 @@ object Screen {
         var node: AccessibilityNodeInfo? = waitFor(text)
         while (node != null && !node.isClickable) node = node.parent
         checkNotNull(node) { "\"$text\" cannot be clicked" }.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+    }
+
+    /** Replaces the text of the field that holds [old]. */
+    fun type(old: String, new: String) {
+        val end = SystemClock.uptimeMillis() + 20_000
+        while (SystemClock.uptimeMillis() < end) {
+            val field = automation.rootInActiveWindow?.all()?.firstOrNull { it.isEditable && it.text?.toString() == old }
+            val text = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, new) }
+            if (field != null && field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, text)) return waitFor(new).let { }
+            SystemClock.sleep(50)
+        }
+        throw AssertionError("No field with \"$old\"")
+    }
+
+    fun waitUntilGone(text: String) {
+        val end = SystemClock.uptimeMillis() + 20_000
+        while (find(text) != null) {
+            if (SystemClock.uptimeMillis() > end) throw AssertionError("\"$text\" is still there")
+            SystemClock.sleep(50)
+        }
     }
 
     /** Leaves the screen to whoever tests next: the viewer runs in its own process and survives the test. */

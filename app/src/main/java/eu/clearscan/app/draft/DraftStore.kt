@@ -37,8 +37,16 @@ class DraftStore(private val dir: File) {
     /** [edit] gets the stored page, not the one on the screen, so quick edits do not undo each other. */
     suspend fun update(id: String, edit: (DraftPage) -> DraftPage) = change { list -> list.map { if (it.id == id) edit(it) else it } }
 
-    /** Puts a new photo in the place of an old page. */
-    suspend fun replace(id: String, page: DraftPage) = change { list -> list.map { if (it.id == id) page else it } }
+    /** Puts a new photo in the place of an old page, with the same filter. If the old page is gone, the new one is added. */
+    suspend fun replace(id: String, page: DraftPage) = change { list ->
+        if (list.none { it.id == id }) list + page else list.map { if (it.id == id) page.copy(filter = it.filter) else it }
+    }
+
+    /** Moves a page [by] places, at most to either end. */
+    suspend fun moveBy(id: String, by: Int) = change { list ->
+        val from = list.indexOfFirst { it.id == id }
+        if (from < 0) list else list.toMutableList().apply { add((from + by).coerceIn(list.indices), removeAt(from)) }
+    }
 
     suspend fun move(from: Int, to: Int) = change { list -> list.toMutableList().apply { add(to, removeAt(from)) } }
 
