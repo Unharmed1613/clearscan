@@ -26,7 +26,9 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -37,12 +39,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import eu.clearscan.app.R
 import eu.clearscan.app.scans.ScanStore
 import eu.clearscan.app.scansDir
-import eu.clearscan.app.share.ExportResult
 import eu.clearscan.app.share.PDF_TYPE
 import eu.clearscan.app.share.PdfExport
 import eu.clearscan.app.share.otherAppIntent
@@ -72,12 +76,29 @@ open class ViewerActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        file = fileOf(intent)
         setContent {
             ClearscanTheme {
-                val model = viewModel { ViewerViewModel(source(), PdfExport(applicationContext), ownScan()) }
-                Viewer(model)
+                // Another file starts from the beginning, also with its page and dialogs.
+                key(file) {
+                    val model = viewModel { ViewerViewModel(source(), PdfExport(applicationContext), ownScan()) }
+                    Viewer(model)
+                }
             }
         }
+    }
+
+    /** What is shown, as part of the saved state's key. */
+    private var file by mutableStateOf("")
+    private fun fileOf(intent: Intent) = intent.dataString ?: intent.getStringExtra(EXTRA_SCAN).orEmpty()
+
+    /** Another app wants to show a file in the viewer that is already open. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (fileOf(intent) == file) return
+        viewModelStore.clear()
+        file = fileOf(intent)
     }
 
     @Composable
@@ -88,34 +109,31 @@ open class ViewerActivity : ComponentActivity() {
         val scope = rememberCoroutineScope()
         fun tell(text: Int) { scope.launch { snackbar.showSnackbar(getString(text)) } }
 
-        val picker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(PDF_TYPE)) { target ->
-            if (target != null) scope.launch {
-                val text = when (model.export(target)) {
-                    ExportResult.DONE -> R.string.exported
-                    ExportResult.NO_SPACE -> R.string.export_no_space
-                    ExportResult.FAILED -> R.string.export_failed
+        val owner = LocalLifecycleOwner.current
+        LaunchedEffect(model, owner) {
+            // Only while the screen is visible: Android does not let an app in the background open another one.
+            owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                model.events.collect { event ->
+                    when (event) {
+                        is ViewerEvent.Tell -> tell(event.text)
+                        is ViewerEvent.Share -> startActivity(Intent.createChooser(shareIntent(event.uri), null))
+                        is ViewerEvent.OpenElsewhere -> startActivity(otherAppIntent(this@ViewerActivity, event.uri))
+                        ViewerEvent.Deleted -> finish()
+                    }
                 }
-                snackbar.showSnackbar(getString(text))
             }
         }
-
-        /** Hands the file to another app. */
-        fun pass(intent: (android.net.Uri) -> Intent) {
-            scope.launch {
-                val uri = model.shareable()
-                if (uri == null) snackbar.showSnackbar(getString(R.string.share_failed)) else startActivity(intent(uri))
-            }
-        }
+        val picker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(PDF_TYPE)) { if (it != null) model.export(it) }
 
         var renaming by rememberSaveable { mutableStateOf(false) }
         var deleting by rememberSaveable { mutableStateOf(false) }
         if (renaming) NameDialog(R.string.rename_title, R.string.rename, name, {
             renaming = false
-            scope.launch { if (!model.rename(it)) snackbar.showSnackbar(getString(R.string.storage_failed)) }
+            model.rename(it)
         }) { renaming = false }
         if (deleting) DeleteDialog(name, {
             deleting = false
-            scope.launch { if (model.delete()) finish() else snackbar.showSnackbar(getString(R.string.storage_failed)) }
+            model.delete()
         }) { deleting = false }
 
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
@@ -123,13 +141,13 @@ open class ViewerActivity : ComponentActivity() {
                 ViewerState.Loading -> Framed(name) { CircularProgressIndicator() }
                 is ViewerState.Password -> Framed(name) { PasswordForm(now.wrong, model::open) }
                 is ViewerState.Failed -> Framed(name) {
-                    Failure(now.reason, model.own != null) { pass { otherAppIntent(this@ViewerActivity, it) } }
+                    Failure(now.reason, model.own != null, model::openElsewhere)
                 }
                 is ViewerState.Ready -> ViewerScreen(
                     name, now.pages, now.sizes, canPrint = !now.protected,
                     ViewerActions(
                         back = ::finish,
-                        share = { pass { Intent.createChooser(shareIntent(it), null) } },
+                        share = model::share,
                         print = { model.source?.let { printPdf(this@ViewerActivity, it, now.pages.count) } },
                         export = {
                             try { picker.launch("$name.pdf") } catch (_: ActivityNotFoundException) { tell(R.string.no_picker) }

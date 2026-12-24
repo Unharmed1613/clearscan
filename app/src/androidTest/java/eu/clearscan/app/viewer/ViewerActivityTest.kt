@@ -1,6 +1,7 @@
 package eu.clearscan.app.viewer
 
 import android.content.Intent
+import android.os.SystemClock
 import eu.clearscan.app.R
 import eu.clearscan.app.Screen
 import eu.clearscan.app.appContext
@@ -34,6 +35,18 @@ class ViewerActivityTest {
     @Test fun ownScanOpensWithItsName() { open(scan.id); Screen.waitFor(name); Screen.waitFor(text(R.string.page_number, 1, 3)) }
 
     @Test fun unknownScanIsExplained() { open(UUID.randomUUID().toString()); Screen.waitFor(text(R.string.scan_gone)) }
+
+    /** Looking something up in another app and coming back by the icon must not close the scan. */
+    @Test fun iconLeadsBackToTheOpenScan() {
+        val launcher = appContext.packageManager.getLaunchIntentForPackage(appContext.packageName)!!
+        appContext.startActivity(launcher); Screen.waitForApp()
+        appContext.startActivity(viewScan(appContext, scan.id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); Screen.waitFor(name)
+        Screen.home()
+        appContext.startActivity(launcher); Screen.waitForApp()
+        SystemClock.sleep(1500)
+        Screen.waitFor(name, 3000); Screen.waitFor(text(R.string.page_number, 1, 3))
+        Screen.leave()
+    }
 
     @Test fun renameInTheViewerReachesTheList() {
         open(scan.id); Screen.waitFor(text(R.string.page_number, 1, 3))

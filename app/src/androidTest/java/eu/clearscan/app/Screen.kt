@@ -53,6 +53,22 @@ object Screen {
         }
     }
 
+    fun home() {
+        automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
+        val end = SystemClock.uptimeMillis() + 10_000
+        while (automation.rootInActiveWindow?.packageName == appContext.packageName && SystemClock.uptimeMillis() < end) SystemClock.sleep(50)
+        SystemClock.sleep(500)
+    }
+
+    /** Until anything of the app is in front, also a question of Android about its permission. */
+    fun waitForApp() {
+        val end = SystemClock.uptimeMillis() + 20_000
+        while (automation.rootInActiveWindow?.packageName.let { it != appContext.packageName && it?.contains("permission") != true }) {
+            if (SystemClock.uptimeMillis() > end) throw AssertionError("The app is not in front")
+            SystemClock.sleep(50)
+        }
+    }
+
     /** Leaves the screen to whoever tests next: the viewer runs in its own process and survives the test. */
     fun leave() {
         if (automation.rootInActiveWindow?.packageName != appContext.packageName) return

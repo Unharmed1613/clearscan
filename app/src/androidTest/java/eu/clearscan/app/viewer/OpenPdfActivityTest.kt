@@ -16,9 +16,9 @@ import java.io.File
 class OpenPdfActivityTest {
     @After fun leave() = Screen.leave()
 
-    private fun open(path: String) = appContext.startActivity(
+    private fun open(path: String, how: Int = Intent.FLAG_ACTIVITY_MULTIPLE_TASK) = appContext.startActivity(
         Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse("content://eu.clearscan.app.test.pdf/$path"), "application/pdf")
-            .setClass(appContext, OpenPdfActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK),
+            .setClass(appContext, OpenPdfActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or how),
     )
 
     private fun text(id: Int, vararg args: Any) = appContext.getString(id, *args)
@@ -33,6 +33,13 @@ class OpenPdfActivityTest {
     @Test fun protectedFileAsksForThePassword() {
         open("file/password.pdf")
         Screen.waitFor(text(if (Build.VERSION.SDK_INT >= 35) R.string.password_text else R.string.password_unsupported))
+    }
+
+    /** The viewer on the screen gets the second file instead of a new viewer. */
+    @Test fun secondFileReplacesTheFirst() {
+        open("file/three.pdf"); Screen.waitFor(firstPage)
+        open("file/broken.pdf", Intent.FLAG_ACTIVITY_SINGLE_TOP); Screen.waitFor(text(R.string.pdf_damaged))
+        Screen.waitFor("broken")
     }
 
     @Test fun viewerHasItsOwnProcess() {

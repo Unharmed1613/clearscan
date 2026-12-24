@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import eu.clearscan.app.R
 import eu.clearscan.app.core.viewer.PageSize
 import eu.clearscan.app.scans.ScanStore
 import eu.clearscan.app.share.ExportResult
@@ -13,8 +14,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -30,6 +34,15 @@ sealed interface ViewerState {
     /** [protected]: a password was needed. */
     class Ready(val pages: PdfPages, val sizes: List<PageSize>, val protected: Boolean) : ViewerState
     class Failed(val reason: Reason) : ViewerState
+}
+
+/** What the screen has to do once something is finished. Waits while the phone is being turned. */
+sealed interface ViewerEvent {
+    /** [text] is a string resource. */
+    data class Tell(val text: Int) : ViewerEvent
+    data class Share(val uri: Uri) : ViewerEvent
+    data class OpenElsewhere(val uri: Uri) : ViewerEvent
+    data object Deleted : ViewerEvent
 }
 
 /** One of the app's own scans, which can be renamed and deleted. */
@@ -48,6 +61,9 @@ class ViewerViewModel(source: PdfSource?, private val export: PdfExport, val own
     val state: StateFlow<ViewerState> = _state
     private val _name = MutableStateFlow("")
     val name: StateFlow<String> = _name
+
+    private val _events = Channel<ViewerEvent>(Channel.BUFFERED)
+    val events: Flow<ViewerEvent> = _events.receiveAsFlow()
 
     init { open(null) }
 
@@ -98,36 +114,53 @@ class ViewerViewModel(source: PdfSource?, private val export: PdfExport, val own
         other
     }
 
-    /** False if it did not work. */
-    suspend fun rename(name: String): Boolean = try {
-        val renamed = own?.rename(name)
-        if (renamed != null) {
-            source = renamed
-            _name.value = renamed.name
-        }
-        renamed != null
-    } catch (_: IOException) {
-        false
+    fun rename(name: String) = change {
+        val renamed = own?.rename(name) ?: throw IOException("Scan is gone")
+        source = renamed
+        _name.value = renamed.name
     }
 
-    /** False if it did not work. */
-    suspend fun delete(): Boolean = try {
+    fun delete() = change {
         own?.delete()
-        true
-    } catch (_: IOException) {
-        false
+        _events.send(ViewerEvent.Deleted)
     }
 
-    /** Null if the file cannot be read any more. */
-    suspend fun shareable(): Uri? = try {
-        source?.shareable()
-    } catch (e: CancellationException) {
-        throw e
-    } catch (_: Exception) {
-        null
+    private fun change(change: suspend () -> Unit) {
+        viewModelScope.launch {
+            try { change() } catch (_: IOException) { _events.send(ViewerEvent.Tell(R.string.storage_failed)) }
+        }
     }
 
-    suspend fun export(target: Uri): ExportResult = source?.let { export.copy(it, target) } ?: ExportResult.FAILED
+    fun share() = pass { ViewerEvent.Share(it) }
+
+    fun openElsewhere() = pass { ViewerEvent.OpenElsewhere(it) }
+
+    private fun pass(event: (Uri) -> ViewerEvent) {
+        viewModelScope.launch {
+            val uri = try {
+                source?.shareable()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+            _events.send(if (uri == null) ViewerEvent.Tell(R.string.share_failed) else event(uri))
+        }
+    }
+
+    fun export(target: Uri) {
+        viewModelScope.launch {
+            _events.send(
+                ViewerEvent.Tell(
+                    when (source?.let { export.copy(it, target) } ?: ExportResult.FAILED) {
+                        ExportResult.DONE -> R.string.exported
+                        ExportResult.NO_SPACE -> R.string.export_no_space
+                        ExportResult.FAILED -> R.string.export_failed
+                    },
+                ),
+            )
+        }
+    }
 
     /** [viewModelScope] is over by now, and closing may have to wait for a page. */
     override fun onCleared() {

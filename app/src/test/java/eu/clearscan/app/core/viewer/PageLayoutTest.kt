@@ -65,6 +65,13 @@ class PageLayoutTest {
         assertEquals(anchor.zoom, turned.zoom, 0f)
     }
 
+    /** Whoever opens a letter and turns the phone wants to read it from the beginning. */
+    @Test fun topStaysAtTheTopWhenTurned() {
+        val sideways = document(3, 2200, 900)
+        assertEquals(ViewerTransform(), sideways.restore(document(3).anchor(ViewerTransform())))
+        assertEquals(ViewerTransform(), document(3).restore(sideways.anchor(ViewerTransform())))
+    }
+
     @Test fun jumpShowsThePageNumberAskedFor() {
         val layout = document(12)
         for (i in 0 until 12) assertEquals(i, layout.currentPage(layout.toPage(i, ViewerTransform())))
@@ -75,6 +82,13 @@ class PageLayoutTest {
         val layout = PageLayout(List(20) { PageSize(300, 100) }, 1080, 2200, 20)
         assertEquals(0, layout.currentPage(ViewerTransform()))
         assertEquals(19, layout.currentPage(layout.toPage(19, ViewerTransform())))
+    }
+
+    /** Nothing can be scrolled then, so "2 / 3" would never change. */
+    @Test fun documentThatFitsShowsPageOne() {
+        val slides = PageLayout(List(3) { PageSize(1600, 900) }, 1080, 2100, gap = 20)
+        assertEquals(0, slides.currentPage(slides.clamp(ViewerTransform())))
+        assertEquals(0, slides.currentPage(slides.toPage(2, ViewerTransform())))
     }
 
     @Test fun pageWithoutSizeDoesNoHarm() {

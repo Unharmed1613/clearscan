@@ -70,6 +70,7 @@ import androidx.compose.ui.semantics.ScrollAxisRange
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.scrollBy
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.verticalScrollAxisRange
 import androidx.compose.ui.text.style.TextAlign
@@ -125,9 +126,10 @@ fun ViewerScreen(name: String, pages: PdfPages, sizes: List<PageSize>, canPrint:
             val layout = remember(sizes, width, height, gap) { PageLayout(sizes, width, height, gap).also { position.use(it, width, height) } }
             Pages(pages, sizes, layout, position, width, height)
             val current by remember(layout) { derivedStateOf { layout.currentPage(position.transform) } }
+            val jump = stringResource(R.string.go_to_page)
             Surface(
                 { jumping = true },
-                Modifier.align(Alignment.BottomCenter).padding(12.dp).heightIn(min = 48.dp),
+                Modifier.align(Alignment.BottomCenter).padding(12.dp).heightIn(min = 48.dp).semantics { onClick(jump) { jumping = true; true } },
                 shape = CircleShape, color = MaterialTheme.colorScheme.inverseSurface, contentColor = MaterialTheme.colorScheme.inverseOnSurface,
             ) {
                 Box(Modifier.padding(horizontal = 20.dp), Alignment.Center) {
@@ -241,7 +243,8 @@ private fun Pages(pages: PdfPages, sizes: List<PageSize>, layout: PageLayout, po
 /** The node covers only the part in the window: a page can be longer than Compose allows a node to be. */
 @Composable
 private fun Page(index: Int, count: Int, bounds: () -> PageBounds, width: Int, height: Int, base: Rendered?, detail: () -> Detail?) {
-    val description = stringResource(R.string.page_of, index + 1, count)
+    val unreadable = base != null && base.image == null
+    val description = stringResource(R.string.page_of, index + 1, count) + if (unreadable) ". " + stringResource(R.string.page_unreadable) else ""
     Box(
         Modifier
             .layout { measurable, _ ->
@@ -254,7 +257,7 @@ private fun Page(index: Int, count: Int, bounds: () -> PageBounds, width: Int, h
             .semantics(mergeDescendants = true) { contentDescription = description },
         Alignment.Center,
     ) {
-        if (base != null && base.image == null) {
+        if (unreadable) {
             Text(stringResource(R.string.page_unreadable), Modifier.padding(24.dp), color = Color(0xFF43505C), textAlign = TextAlign.Center)
         }
     }

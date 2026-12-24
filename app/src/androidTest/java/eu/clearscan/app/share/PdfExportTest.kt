@@ -5,6 +5,7 @@ import android.os.ParcelFileDescriptor
 import eu.clearscan.app.appContext
 import eu.clearscan.app.descriptor
 import eu.clearscan.app.freshDir
+import eu.clearscan.app.viewer.ForeignPdf
 import eu.clearscan.app.viewer.PdfSource
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
@@ -51,6 +52,15 @@ class PdfExportTest {
         target.writeText("older document"); target.setReadOnly()
         assertEquals(ExportResult.FAILED, copy(Source()))
         assertEquals("older document", target.readText())
+    }
+
+    /** The user picks the very file that is open. Opening the target empties it, so it must have been read before. */
+    @Test fun openFileCanBeSavedOntoItself() {
+        val bytes = original.readBytes()
+        val open = ForeignPdf(appContext, Uri.fromFile(original))
+        assertEquals(ExportResult.DONE, runBlocking { PdfExport(appContext).copy(open, Uri.fromFile(original)) })
+        open.close()
+        assertArrayEquals(bytes, original.readBytes())
     }
 
     /** The source is gone before anything was written: the older file must not be emptied. */

@@ -15,7 +15,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * content://eu.clearscan.app.test.pdf/[file|pipe|gone|noname]/[asset]: seekable, as a pipe, not there any more, without a name.
+ * content://eu.clearscan.app.test.pdf/[file|pipe|endless|gone|noname]/[asset]: seekable, as a pipe, as one that never ends, not there any more, without a name.
  * Java, because the test package has no Kotlin library of its own outside the instrumented process.
  */
 public class TestPdfProvider extends ContentProvider {
@@ -25,6 +25,18 @@ public class TestPdfProvider extends ContentProvider {
         String how = uri.getPathSegments().get(0);
         String name = uri.getLastPathSegment();
         if (how.equals("gone")) throw new FileNotFoundException("gone");
+        if (how.equals("endless")) {
+            // Ends when the reader is gone, or after half a minute if it never leaves.
+            return openPipeHelper(uri, "application/pdf", null, null, (output, u, type, options, args) -> {
+                try (OutputStream out = new ParcelFileDescriptor.AutoCloseOutputStream(output)) {
+                    for (int i = 0; i < 3000; i++) {
+                        out.write(new byte[8192]);
+                        Thread.sleep(10);
+                    }
+                } catch (IOException | InterruptedException ignored) {
+                }
+            });
+        }
         if (how.equals("pipe")) {
             return openPipeHelper(uri, "application/pdf", null, null, (output, u, type, options, args) -> {
                 try (OutputStream out = new ParcelFileDescriptor.AutoCloseOutputStream(output)) {

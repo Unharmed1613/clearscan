@@ -1,18 +1,21 @@
 package eu.clearscan.app
 
 import android.graphics.Color
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -49,6 +52,8 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Some launchers and the Play Store start the app a second time on top of an open scan. Going back to it is enough.
+        if (!isTaskRoot && intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_LAUNCHER)) return finish()
         enableEdgeToEdge()
         val graph = graph
         setContent { ClearscanTheme { App(graph, ::showBars) } }
@@ -98,7 +103,7 @@ private fun App(graph: Graph, showBars: (onCamera: Boolean) -> Unit) {
     LaunchedEffect(Unit) { scans.messages.collectLatest { snackbar.showSnackbar(context.getString(it)) } }
 
     val page = pages.find { it.id == editing }
-    val onCamera = page == null && !listing
+    val onCamera = page == null && !listing && saving == null
     LaunchedEffect(onCamera) { showBars(onCamera) }
     fun toCamera() { listing = false; justSaved = null; editing = null }
     Box(Modifier.fillMaxSize()) {
@@ -117,6 +122,9 @@ private fun App(graph: Graph, showBars: (onCamera: Boolean) -> Unit) {
                 }
                 MainTabs(MainTab.SCANS) { toCamera() }
             }
+        } else if (saving != null) {
+            // The draft is already empty, the list comes in a moment. Without this the camera would flash up.
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface))
         } else {
             val retake = pages.indexOfFirst { it.id == replacing }.takeIf { it >= 0 }?.let { Retake(pages[it].id, it + 1) }
             fun cancelRetake() { editing = replacing; replacing = null }

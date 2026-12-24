@@ -94,6 +94,8 @@ class ScansScreenTest {
 
     @Test fun hintDisappearsForGood() {
         val name = "scans-test"
+        // Before as well: the settings are written a moment later, possibly after the deletion below.
+        appContext.deleteSharedPreferences(name)
         try {
             hint = !Settings(appContext, name).localHintSeen
             screen(ScansActions(hintSeen = { Settings(appContext, name).localHintSeen = true; hint = false }))

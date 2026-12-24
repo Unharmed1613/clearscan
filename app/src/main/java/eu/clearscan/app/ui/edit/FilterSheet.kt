@@ -62,14 +62,14 @@ fun FilterSheet(
     var image by remember { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(page) { preview(page)?.let { image = it } }
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 12.dp, end = 12.dp, bottom = 16.dp),
         Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally,
     ) {
         Text(stringResource(R.string.filter), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
         Box(Modifier.fillMaxWidth().height((LocalConfiguration.current.screenHeightDp * 0.45f).dp), Alignment.Center) {
             image?.let { Image(it, stringResource(R.string.filter_preview), Modifier.fillMaxSize()) } ?: CircularProgressIndicator()
         }
-        FlowRow(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+        FlowRow(Modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), Arrangement.spacedBy(6.dp)) {
             PageFilter.entries.forEach { filter ->
                 FilterChip(filter == page.filter, { onFilter(filter) }, { Text(stringResource(filter.label)) }, Modifier.heightIn(min = 48.dp))
             }

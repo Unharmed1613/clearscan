@@ -18,6 +18,7 @@ import kotlinx.coroutines.withContext
 import java.io.Closeable
 import java.io.File
 import java.io.FileNotFoundException
+import java.io.IOException
 import java.io.InputStream
 import java.util.UUID
 
@@ -28,6 +29,9 @@ interface PdfSource {
 
     /** Always seekable, as the renderer needs it. */
     suspend fun descriptor(): ParcelFileDescriptor
+
+    /** From here on [stream] does not depend on a file that others can change, or that is just being overwritten. */
+    suspend fun settle() {}
 
     /** The unchanged file. */
     fun stream(): InputStream
@@ -52,6 +56,7 @@ class StoredPdf(private val context: Context, private val store: ScanStore, priv
 class ForeignPdf(private val context: Context, private val uri: Uri) : PdfSource, Closeable {
     private val lock = Mutex()
     @Volatile private var copy: File? = null
+    @Volatile private var closed = false
     private var shared: Uri? = null
 
     override val name: String by lazy {
@@ -70,15 +75,36 @@ class ForeignPdf(private val context: Context, private val uri: Uri) : PdfSource
             copy?.let { return@withLock open(it) }
             val direct = context.contentResolver.openFileDescriptor(uri, "r") ?: throw FileNotFoundException("No file")
             if (isSeekable(direct)) return@withLock direct
-            val file = File(viewDir(context).apply { mkdirs() }, "${UUID.randomUUID()}.pdf")
-            try {
-                ParcelFileDescriptor.AutoCloseInputStream(direct).use { from -> file.outputStream().use { from.copyTo(it) } }
-            } catch (e: Exception) {
-                file.delete()
-                throw e
-            }
+            open(keep(ParcelFileDescriptor.AutoCloseInputStream(direct)))
+        }
+    }
+
+    override suspend fun settle() {
+        withContext(Dispatchers.IO) { lock.withLock { if (copy == null) keep(stream()) } }
+    }
+
+    private fun keep(from: InputStream): File {
+        val file = File(viewDir(context).apply { mkdirs() }, "${UUID.randomUUID()}.pdf")
+        try {
+            from.use { it.copyInto(file) }
             copy = file
-            open(file)
+            // Whoever closes from now on sees the copy, whoever did before has left it to us.
+            if (closed) throw IOException("Closed")
+        } catch (e: Exception) {
+            file.delete()
+            throw e
+        }
+        return file
+    }
+
+    /** Stops when the user has left: the file may be large or never end. */
+    private fun InputStream.copyInto(file: File) = file.outputStream().use { out ->
+        val buffer = ByteArray(64 * 1024)
+        while (true) {
+            if (closed) throw IOException("Closed")
+            val count = read(buffer)
+            if (count < 0) break
+            out.write(buffer, 0, count)
         }
     }
 
@@ -91,7 +117,7 @@ class ForeignPdf(private val context: Context, private val uri: Uri) : PdfSource
                 val dir = File(sharedDir(context), UUID.randomUUID().toString()).apply { mkdirs() }
                 val file = File(dir, "file.pdf")
                 try {
-                    stream().use { from -> file.outputStream().use { from.copyTo(it) } }
+                    stream().use { it.copyInto(file) }
                 } catch (e: Exception) {
                     dir.deleteRecursively()
                     throw e
@@ -101,7 +127,10 @@ class ForeignPdf(private val context: Context, private val uri: Uri) : PdfSource
         }
     }
 
-    override fun close() { copy?.delete() }
+    override fun close() {
+        closed = true
+        copy?.delete()
+    }
 
     private fun open(file: File) = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
 

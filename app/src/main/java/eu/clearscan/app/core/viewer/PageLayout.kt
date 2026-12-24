@@ -58,12 +58,12 @@ class PageLayout(sizes: List<PageSize>, private val windowWidth: Int, private va
         -t.x, (tops[index] * t.zoom - t.y).toFloat(), windowWidth * t.zoom, (heights[index] * t.zoom).toFloat(),
     )
 
-    /** The page at the centre; at the ends of the document the first or last page. */
+    /** The page at the centre; at the ends of the document the first or last page. The first one if all of it fits. */
     fun currentPage(t: ViewerTransform): Int {
         val end = contentHeight * t.zoom - windowHeight
         return when {
-            end > 0 && t.y <= 0 -> 0
-            end > 0 && t.y >= end - 1 -> tops.lastIndex
+            end <= 0 || t.y <= 0 -> 0
+            t.y >= end - 1 -> tops.lastIndex
             else -> centrePage(t)
         }
     }
@@ -72,9 +72,12 @@ class PageLayout(sizes: List<PageSize>, private val windowWidth: Int, private va
     fun toPage(index: Int, t: ViewerTransform): ViewerTransform = clamp(t.copy(y = (tops[index] * t.zoom).toFloat()))
 
     fun anchor(t: ViewerTransform): ViewerAnchor {
+        val xFraction = (t.x + windowWidth / 2f) / (windowWidth * t.zoom)
+        // The beginning stays the beginning, also in a window of another height.
+        if (t.y <= 0) return ViewerAnchor(0, 0f, xFraction, t.zoom)
         val page = centrePage(t)
         val y = (t.y + windowHeight / 2.0) / t.zoom
-        return ViewerAnchor(page, ((y - tops[page]) / heights[page]).toFloat(), (t.x + windowWidth / 2f) / (windowWidth * t.zoom), t.zoom)
+        return ViewerAnchor(page, ((y - tops[page]) / heights[page]).toFloat(), xFraction, t.zoom)
     }
 
     fun restore(anchor: ViewerAnchor): ViewerTransform {

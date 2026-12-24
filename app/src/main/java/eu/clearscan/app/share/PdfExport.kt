@@ -23,6 +23,7 @@ class PdfExport(context: Context) {
         // The dialog has created an empty file. If the user picked an older file instead, it must survive a failure.
         var targetIsOurs = isEmpty(target)
         try {
+            source.settle()
             source.stream().use { from ->
                 val out = resolver.openOutputStream(target, "wt") ?: throw IOException("Target cannot be opened")
                 // Opening has emptied an older file, from here on there is nothing left to protect.

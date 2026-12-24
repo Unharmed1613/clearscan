@@ -20,7 +20,8 @@ private val Light = lightColorScheme(
     background = Color(0xFFF3F6F9), onBackground = Color(0xFF15202A),
     surface = Color(0xFFF3F6F9), onSurface = Color(0xFF15202A),
     surfaceVariant = Color(0xFFDDE4EA), onSurfaceVariant = Color(0xFF43505C),
-    surfaceContainerHigh = Color(0xFFE6ECF1),
+    surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFEFF3F6), surfaceContainer = Color(0xFFEBF0F4),
+    surfaceContainerHigh = Color(0xFFE6ECF1), surfaceContainerHighest = Color(0xFFE0E7ED),
     outline = Color(0xFF6F7E8B), outlineVariant = Color(0xFFC1CBD4),
     inverseSurface = Color(0xFF1A2B3A), inverseOnSurface = Color(0xFFDFE7EE), inversePrimary = Color(0xFFA6CDEE),
 )
@@ -33,7 +34,8 @@ private val Dark = darkColorScheme(
     background = Color(0xFF0C1A26), onBackground = Color(0xFFDFE7EE),
     surface = Color(0xFF0C1A26), onSurface = Color(0xFFDFE7EE),
     surfaceVariant = Color(0xFF33424F), onSurfaceVariant = Color(0xFFBAC7D2),
-    surfaceContainerHigh = Color(0xFF1A2B3A),
+    surfaceContainerLowest = Color(0xFF08131C), surfaceContainerLow = Color(0xFF122230), surfaceContainer = Color(0xFF162633),
+    surfaceContainerHigh = Color(0xFF1A2B3A), surfaceContainerHighest = Color(0xFF243646),
     outline = Color(0xFF84939F), outlineVariant = Color(0xFF33424F),
     inverseSurface = Color(0xFFDFE7EE), inverseOnSurface = Color(0xFF15202A), inversePrimary = Navy,
 )

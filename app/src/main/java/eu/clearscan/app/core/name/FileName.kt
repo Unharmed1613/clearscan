@@ -12,7 +12,13 @@ fun cleanName(input: String, fallback: String): String {
 
 /** Always ends in exactly one ".pdf". */
 fun pdfFileName(displayName: String?, fallback: String): String {
-    var name = displayName.orEmpty().trim()
-    while (name.endsWith(".pdf", ignoreCase = true)) name = name.dropLast(4).trim()
-    return cleanName(name, fallback) + ".pdf"
+    // Again after cleaning, which can bring another ending to light, as in "a.pdf?".
+    val name = cleanName(displayName.orEmpty().withoutEnding(), "").withoutEnding()
+    return name.ifEmpty { fallback } + ".pdf"
+}
+
+private fun String.withoutEnding(): String {
+    var name = trim()
+    while (name.endsWith(".pdf", ignoreCase = true)) name = name.dropLast(4).trimEnd(' ', '.')
+    return name
 }
