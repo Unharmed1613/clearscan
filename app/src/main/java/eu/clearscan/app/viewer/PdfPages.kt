@@ -8,6 +8,7 @@ import android.graphics.pdf.PdfRenderer
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import androidx.compose.ui.unit.IntRect
+import eu.clearscan.app.core.viewer.PageSize
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
@@ -17,9 +18,6 @@ import java.io.Closeable
 import java.io.IOException
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
-
-/** Page size in points. */
-data class PageSize(val width: Int, val height: Int)
 
 sealed class PdfProblem : Exception() {
     /** [supported] is false where Android cannot open protected files. */

@@ -57,4 +57,18 @@
     </plurals>
     <string name="resume_continue">Weitermachen</string>
     <string name="resume_discard">Verwerfen</string>
+
+    <!-- Viewer -->
+    <string name="go_back">Zurück</string>
+    <string name="more">Mehr</string>
+    <string name="page_number">%1$d / %2$d</string>
+    <string name="go_to_page">Gehe zu Seite</string>
+    <string name="page_range">Seite 1 bis %1$d</string>
+    <string name="go">Los</string>
+    <string name="share">Teilen</string>
+    <string name="print">Drucken</string>
+    <string name="print_protected">Android kann das Passwort nicht an den Druck weitergeben. Eine ungeschützte Kopie dieser PDF legt clearscan nicht an.</string>
+    <string name="export">Auf dem Handy speichern</string>
+    <string name="rename">Umbenennen</string>
+    <string name="page_unreadable">Diese Seite lässt sich nicht anzeigen</string>
 </resources>

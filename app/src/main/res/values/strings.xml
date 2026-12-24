@@ -60,4 +60,18 @@
     </plurals>
     <string name="resume_continue">Continue</string>
     <string name="resume_discard">Discard</string>
+
+    <!-- Viewer -->
+    <string name="go_back">Back</string>
+    <string name="more">More</string>
+    <string name="page_number">%1$d / %2$d</string>
+    <string name="go_to_page">Go to page</string>
+    <string name="page_range">Page 1 to %1$d</string>
+    <string name="go">Go</string>
+    <string name="share">Share</string>
+    <string name="print">Print</string>
+    <string name="print_protected">Android cannot pass the password on to the printer. clearscan does not make an unprotected copy of this PDF.</string>
+    <string name="export">Save to phone</string>
+    <string name="rename">Rename</string>
+    <string name="page_unreadable">This page cannot be shown</string>
 </resources>
