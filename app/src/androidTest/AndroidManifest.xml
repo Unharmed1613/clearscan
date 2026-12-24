@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Hands out PDFs the way a mail app does. Lives in the process of the test package. -->
+        <provider
+            android:name="eu.clearscan.app.TestPdfProvider"
+            android:authorities="eu.clearscan.app.test.pdf"
+            android:exported="true" />
+    </application>
+</manifest>

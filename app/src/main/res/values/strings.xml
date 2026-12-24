@@ -74,4 +74,17 @@
     <string name="export">Save to phone</string>
     <string name="rename">Rename</string>
     <string name="page_unreadable">This page cannot be shown</string>
+    <string name="open">Open</string>
+    <string name="open_in_other_app">Open in another app</string>
+    <string name="password">Password</string>
+    <string name="password_text">This PDF is protected with a password.</string>
+    <string name="password_wrong">This password is not correct.</string>
+    <string name="password_unsupported">This PDF is protected with a password. clearscan can only open it from Android 15 on.</string>
+    <string name="pdf_damaged">This PDF is damaged and cannot be shown.</string>
+    <string name="pdf_gone">This file can no longer be reached. Open it again from the app it came from.</string>
+    <string name="view_no_space">Not enough storage to open this PDF. Free up some space and try again.</string>
+    <string name="exported">Saved to phone</string>
+    <string name="export_no_space">Not enough storage. Free up some space and try again.</string>
+    <string name="export_failed">The PDF could not be saved there. Try again or choose another location.</string>
+    <string name="share_failed">The PDF could not be passed on. Free up some space and try again.</string>
 </resources>

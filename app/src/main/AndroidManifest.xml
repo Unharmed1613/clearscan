@@ -30,5 +30,38 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Own process: a PDF that crashes Android's renderer must not take a scan with it. -->
+        <activity
+            android:name=".viewer.ViewerActivity"
+            android:exported="false"
+            android:process=":viewer"
+            android:theme="@style/Theme.Clearscan.Viewer"
+            android:windowSoftInputMode="adjustResize" />
+        <!-- PDFs from other apps. Without an affinity "back" leads to that app and not to our camera. -->
+        <activity
+            android:name=".viewer.OpenPdfActivity"
+            android:exported="true"
+            android:process=":viewer"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Clearscan.Viewer"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/pdf" />
+            </intent-filter>
+        </activity>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 </manifest>

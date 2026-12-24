@@ -1,0 +1,41 @@
+package eu.clearscan.app
+
+import android.accessibilityservice.AccessibilityService
+import android.os.SystemClock
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.platform.app.InstrumentationRegistry
+
+/** Looks at whatever is on the screen, also at activities in another process. */
+object Screen {
+    private val automation get() = InstrumentationRegistry.getInstrumentation().uiAutomation
+
+    private fun AccessibilityNodeInfo.all(): Sequence<AccessibilityNodeInfo> = sequence {
+        yield(this@all)
+        for (i in 0 until childCount) getChild(i)?.let { yieldAll(it.all()) }
+    }
+
+    private fun find(text: String) = automation.rootInActiveWindow?.takeIf { it.packageName == appContext.packageName }
+        ?.all()?.firstOrNull { it.text?.toString() == text || it.contentDescription?.toString() == text }
+
+    fun waitFor(text: String, millis: Long = 20_000): AccessibilityNodeInfo {
+        val end = SystemClock.uptimeMillis() + millis
+        while (SystemClock.uptimeMillis() < end) {
+            find(text)?.let { return it }
+            SystemClock.sleep(50)
+        }
+        throw AssertionError("\"$text\" not on the screen, but " + automation.rootInActiveWindow?.all()?.mapNotNull { it.text ?: it.contentDescription }?.toList())
+    }
+
+    fun click(text: String) {
+        var node: AccessibilityNodeInfo? = waitFor(text)
+        while (node != null && !node.isClickable) node = node.parent
+        checkNotNull(node) { "\"$text\" cannot be clicked" }.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+    }
+
+    /** Leaves the screen to whoever tests next: the viewer runs in its own process and survives the test. */
+    fun leave() {
+        if (automation.rootInActiveWindow?.packageName != appContext.packageName) return
+        automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
+        SystemClock.sleep(300)
+    }
+}
