@@ -1,5 +1,6 @@
 package eu.clearscan.app.ui.edit
 
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Matrix
 import android.net.Uri
@@ -22,10 +23,20 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
+
+/** [text] is a string resource. [pdf] is the file that has just been saved, if there is one to open. */
+data class Message(val text: Int, val pdf: Uri? = null)
+
+/** Shows [pdf] in the app the user has for PDFs, which may only read it. */
+fun viewPdf(pdf: Uri): Intent =
+    Intent(Intent.ACTION_VIEW).setDataAndType(pdf, "application/pdf").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
 
 class EditViewModel(
     private val draft: DraftStore,
@@ -36,35 +47,60 @@ class EditViewModel(
 
     /** Finished pages and all pages while the PDF is written, else null. */
     val saving: StateFlow<Pair<Int, Int>?> = _saving
-    private val _finished = Channel<Int>(Channel.BUFFERED)
+    private val _finished = Channel<Message>(Channel.BUFFERED)
 
-    /** Text resource to show after saving or when an edit failed. */
-    val finished: Flow<Int> = _finished.receiveAsFlow()
+    /** What to tell the user after saving or when an edit failed. */
+    val finished: Flow<Message> = _finished.receiveAsFlow()
 
-    fun rotate(page: DraftPage) = edit { draft.update(page.id) { it.copy(rotation = (it.rotation + 90) % 360) } }
+    /** Page id to its earlier states, the latest one last. Kept until the app is closed. */
+    private val history = MutableStateFlow<Map<String, List<DraftPage>>>(emptyMap())
+
+    /** Keeps the draft and [history] in step when edits follow each other quickly. */
+    private val editing = Mutex()
+
+    /** Ids of the pages with a change that can be taken back. */
+    val undoable: Flow<Set<String>> = history.map { it.keys }
+
+    fun rotate(page: DraftPage) = change(page) { it.copy(rotation = (it.rotation + 90) % 360) }
 
     /** [quad] refers to the photo before turning, like [DraftPage.quad]. */
-    fun setCorners(page: DraftPage, quad: Quad) = edit { draft.update(page.id) { it.copy(quad = quad, freeQuad = null) } }
+    fun setCorners(page: DraftPage, quad: Quad) = change(page) { it.copy(quad = quad, freeQuad = null) }
 
     /** Back from an untouched A4 frame, the free cut-out returns as it was. */
-    fun setFormat(page: DraftPage, format: PageFormat) = edit {
-        draft.update(page.id) {
-            when {
-                it.format == format -> it
-                format == PageFormat.A4 -> it.copy(format = format, quad = it.quad.toA4(it.width, it.height), freeQuad = it.quad)
-                else -> it.copy(format = format, quad = it.freeQuad ?: it.quad, freeQuad = null)
-            }
+    fun setFormat(page: DraftPage, format: PageFormat) = change(page) {
+        when {
+            it.format == format -> it
+            format == PageFormat.A4 -> it.copy(format = format, quad = it.quad.toA4(it.width, it.height), freeQuad = it.quad)
+            else -> it.copy(format = format, quad = it.freeQuad ?: it.quad, freeQuad = null)
         }
     }
 
-    fun remove(page: DraftPage) = edit { draft.remove(page.id) }
+    /** Takes back the last change to [page]. */
+    fun undo(page: DraftPage) = edit {
+        val steps = history.value[page.id] ?: return@edit
+        draft.update(page.id) { steps.last() }
+        remember(page.id, steps.dropLast(1))
+    }
 
-    fun discard() = edit { draft.clear() }
+    fun remove(page: DraftPage) = edit { draft.remove(page.id); remember(page.id, emptyList()) }
+
+    fun discard() = edit { draft.clear(); history.value = emptyMap() }
+
+    /** An edit of one page that can be taken back. */
+    private fun change(page: DraftPage, edit: (DraftPage) -> DraftPage) = edit {
+        var before: DraftPage? = null
+        draft.update(page.id) { stored -> edit(stored).also { if (it != stored) before = stored } }
+        before?.let { remember(page.id, history.value[page.id].orEmpty() + it) }
+    }
+
+    private fun remember(id: String, steps: List<DraftPage>) {
+        history.value = if (steps.isEmpty()) history.value - id else history.value + (id to steps)
+    }
 
     /** With a full storage the draft cannot be written; the last stored state stays. */
     private fun edit(change: suspend () -> Unit) {
         viewModelScope.launch {
-            try { change() } catch (_: IOException) { _finished.send(R.string.storage_failed) }
+            try { editing.withLock { change() } } catch (_: IOException) { _finished.send(Message(R.string.storage_failed)) }
         }
     }
 
@@ -89,9 +125,9 @@ class EditViewModel(
                 val result = savePdf(target) { done, total -> _saving.value = done to total }
                 _finished.send(
                     when (result) {
-                        SavePdfResult.Done -> R.string.saved
-                        SavePdfResult.NoSpace -> R.string.no_space
-                        SavePdfResult.Failed -> R.string.save_failed
+                        SavePdfResult.Done -> Message(R.string.saved, target)
+                        SavePdfResult.NoSpace -> Message(R.string.no_space)
+                        SavePdfResult.Failed -> Message(R.string.save_failed)
                     },
                 )
             } finally {

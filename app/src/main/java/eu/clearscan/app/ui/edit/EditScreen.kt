@@ -59,6 +59,7 @@ class EditActions(
     val rotate: (DraftPage) -> Unit = {},
     val setCorners: (DraftPage, Quad) -> Unit = { _, _ -> },
     val setFormat: (DraftPage, PageFormat) -> Unit = { _, _ -> },
+    val undo: (DraftPage) -> Unit = {},
     val delete: (DraftPage) -> Unit = {},
     val addPage: () -> Unit = {},
     val save: () -> Unit = {},
@@ -67,6 +68,7 @@ class EditActions(
 @Composable
 fun EditRoute(model: EditViewModel, pages: List<DraftPage>, pageId: String, open: (String) -> Unit, toCamera: () -> Unit, deleted: () -> Unit) {
     val saving by model.saving.collectAsStateWithLifecycle()
+    val undoable by model.undoable.collectAsStateWithLifecycle(emptySet())
     var noPicker by remember { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { target ->
         // Cancelled: the draft simply stays open.
@@ -81,6 +83,7 @@ fun EditRoute(model: EditViewModel, pages: List<DraftPage>, pageId: String, open
             rotate = model::rotate,
             setCorners = model::setCorners,
             setFormat = model::setFormat,
+            undo = model::undo,
             delete = { page ->
                 val i = pages.indexOf(page)
                 val next = pages.getOrNull(i + 1) ?: pages.getOrNull(i - 1)
@@ -97,6 +100,7 @@ fun EditRoute(model: EditViewModel, pages: List<DraftPage>, pageId: String, open
                 }
             },
         ),
+        canUndo = pageId in undoable,
     )
     if (noPicker) AlertDialog(
         onDismissRequest = { noPicker = false },
@@ -112,6 +116,7 @@ fun EditScreen(
     load: suspend (DraftPage) -> ImageBitmap?,
     saving: Pair<Int, Int>?,
     actions: EditActions,
+    canUndo: Boolean = false,
 ) {
     val index = pages.indexOfFirst { it.id == pageId }
     val page = pages.getOrNull(index) ?: return
@@ -129,19 +134,24 @@ fun EditScreen(
                 Tool(R.drawable.ic_delete, R.string.delete_page, enabled) { deleting = true }
             }
             Photo(page, load, enabled, actions.setCorners, Modifier.weight(1f).fillMaxWidth())
-            Text(
-                stringResource(
-                    when {
-                        page.format == PageFormat.A4 -> R.string.a4_hint
-                        page.quad == Quad.FULL -> R.string.no_edge_hint
-                        else -> R.string.corners_hint
-                    },
-                ),
-                Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-            )
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                // As wide as the button on the other side, so the hint stays in the middle.
+                Spacer(Modifier.width(48.dp))
+                Text(
+                    stringResource(
+                        when {
+                            page.format == PageFormat.A4 -> R.string.a4_hint
+                            page.quad == Quad.FULL -> R.string.no_edge_hint
+                            else -> R.string.corners_hint
+                        },
+                    ),
+                    Modifier.weight(1f).padding(vertical = 8.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                )
+                Tool(R.drawable.ic_undo, R.string.undo, enabled && canUndo) { actions.undo(page) }
+            }
             if (saving == null) {
                 FlowRow(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp),

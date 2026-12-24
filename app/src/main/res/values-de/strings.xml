@@ -33,6 +33,7 @@
     <string name="a4_hint">Ziehe an einer Ecke für die Größe, im Rahmen zum Verschieben.</string>
     <string name="photo_unreadable">Dieses Foto lässt sich nicht öffnen. Lösche die Seite und nimm sie neu auf.</string>
     <string name="rotate">Drehen</string>
+    <string name="undo">Rückgängig</string>
     <string name="add_page">+ Seite</string>
     <string name="save_pdf">PDF speichern</string>
     <string name="delete_page">Seite löschen</string>
@@ -42,6 +43,8 @@
 
     <string name="saving_page">Seite %1$d von %2$d wird gespeichert</string>
     <string name="saved">PDF gespeichert</string>
+    <string name="open_pdf">Öffnen</string>
+    <string name="no_viewer">Auf diesem Handy gibt es keine App, die PDFs anzeigt. Die Datei ist gespeichert.</string>
     <string name="no_space">Nicht genug Speicherplatz. Schaffe Platz und speichere noch einmal. Dein Scan ist noch da.</string>
     <string name="save_failed">Die PDF konnte nicht gespeichert werden. Versuche es noch einmal oder wähle einen anderen Ort. Dein Scan ist noch da.</string>
     <string name="storage_failed">Die Änderung ließ sich nicht speichern. Schaffe Platz und versuche es noch einmal.</string>

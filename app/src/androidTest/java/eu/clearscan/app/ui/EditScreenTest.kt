@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -105,8 +106,8 @@ class EditScreenTest {
         rule.onNodeWithTag("magnifier").assertDoesNotExist()
     }
 
-    private fun screen(saving: Pair<Int, Int>? = null, actions: EditActions = EditActions()) =
-        rule.setContent { EditScreen(pages, "b", { image }, saving, actions) }
+    private fun screen(saving: Pair<Int, Int>? = null, actions: EditActions = EditActions(), canUndo: Boolean = false) =
+        rule.setContent { EditScreen(pages, "b", { image }, saving, actions, canUndo) }
 
     @Test fun buttonsDoWhatTheySay() {
         val calls = mutableListOf<String>()
@@ -116,6 +117,18 @@ class EditScreenTest {
         rule.onNodeWithText(appContext.getString(R.string.rotate)).performClick()
         rule.onNodeWithText(appContext.getString(R.string.save_pdf)).performClick()
         rule.runOnIdle { assertEquals(listOf("add", "rotate b", "save"), calls) }
+    }
+
+    @Test fun undoIsOfferedOnlyAfterAChange() {
+        screen()
+        rule.onNodeWithContentDescription(appContext.getString(R.string.undo)).assertIsNotEnabled()
+    }
+
+    @Test fun undoBelongsToTheShownPage() {
+        val calls = mutableListOf<String>()
+        screen(actions = EditActions(undo = { calls += it.id }), canUndo = true)
+        rule.onNodeWithContentDescription(appContext.getString(R.string.undo)).performClick()
+        rule.runOnIdle { assertEquals(listOf("b"), calls) }
     }
 
     /** One of two pages is done, so the second one is being worked on. */

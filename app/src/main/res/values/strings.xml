@@ -36,6 +36,7 @@
     <string name="a4_hint">Drag a corner to change the size, drag inside the frame to move it.</string>
     <string name="photo_unreadable">This photo cannot be opened. Delete the page and take it again.</string>
     <string name="rotate">Rotate</string>
+    <string name="undo">Undo</string>
     <string name="add_page">+ Page</string>
     <string name="save_pdf">Save PDF</string>
     <string name="delete_page">Delete page</string>
@@ -45,6 +46,8 @@
 
     <string name="saving_page">Saving page %1$d of %2$d</string>
     <string name="saved">PDF saved</string>
+    <string name="open_pdf">Open</string>
+    <string name="no_viewer">No app on this phone can show PDFs. The file is saved.</string>
     <string name="no_space">Not enough storage. Free up some space and save again. Your scan is still here.</string>
     <string name="save_failed">The PDF could not be saved. Try again or choose another location. Your scan is still here.</string>
     <string name="storage_failed">The change could not be stored. Free up some space and try again.</string>

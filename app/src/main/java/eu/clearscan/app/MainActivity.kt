@@ -1,5 +1,6 @@
 package eu.clearscan.app
 
+import android.content.ActivityNotFoundException
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -12,8 +13,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,7 +38,9 @@ import eu.clearscan.app.ui.camera.CameraRoute
 import eu.clearscan.app.ui.camera.CameraViewModel
 import eu.clearscan.app.ui.edit.EditRoute
 import eu.clearscan.app.ui.edit.EditViewModel
+import eu.clearscan.app.ui.edit.viewPdf
 import eu.clearscan.app.ui.theme.ClearscanTheme
+import kotlinx.coroutines.flow.collectLatest
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -69,9 +74,22 @@ private fun App(graph: Graph, showBars: (onCamera: Boolean) -> Unit) {
     LaunchedEffect(Unit) { camera.added.collect { editing = it } }
     LaunchedEffect(Unit) { camera.problem.collect { snackbar.showSnackbar(context.getString(R.string.photo_failed)) } }
     LaunchedEffect(Unit) {
-        edit.finished.collect { message ->
-            if (message == R.string.saved) editing = null
-            snackbar.showSnackbar(context.getString(message))
+        // The latest message replaces an older one, so "Open" always belongs to the PDF just saved.
+        edit.finished.collectLatest { message ->
+            val pdf = message.pdf
+            if (pdf == null) {
+                snackbar.showSnackbar(context.getString(message.text))
+                return@collectLatest
+            }
+            editing = null
+            val answer = snackbar.showSnackbar(context.getString(message.text), context.getString(R.string.open_pdf), duration = SnackbarDuration.Long)
+            if (answer == SnackbarResult.ActionPerformed) {
+                try {
+                    context.startActivity(viewPdf(pdf))
+                } catch (_: ActivityNotFoundException) {
+                    snackbar.showSnackbar(context.getString(R.string.no_viewer))
+                }
+            }
         }
     }
 
