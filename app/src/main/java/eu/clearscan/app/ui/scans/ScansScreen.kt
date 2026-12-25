@@ -75,6 +75,7 @@ import eu.clearscan.app.R
 import eu.clearscan.app.scans.Scan
 import eu.clearscan.app.share.PDF_TYPE
 import eu.clearscan.app.share.shareIntent
+import eu.clearscan.app.ui.InfoButton
 import eu.clearscan.app.ui.save.NameDialog
 import eu.clearscan.app.viewer.viewScan
 import kotlinx.coroutines.launch
@@ -88,11 +89,12 @@ class ScansActions(
     val scan: () -> Unit = {},
     val hintSeen: () -> Unit = {},
     val defaultApp: () -> Unit = {},
+    val info: () -> Unit = {},
 )
 
 /** [tell] shows a string resource to the user. */
 @Composable
-fun ScansRoute(model: ScansViewModel, justSaved: String?, toCamera: () -> Unit, tell: (Int) -> Unit) {
+fun ScansRoute(model: ScansViewModel, justSaved: String?, toCamera: () -> Unit, openInfo: () -> Unit, tell: (Int) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val scans by model.scans.collectAsStateWithLifecycle()
@@ -127,6 +129,7 @@ fun ScansRoute(model: ScansViewModel, justSaved: String?, toCamera: () -> Unit, 
             scan = toCamera,
             hintSeen = model::hintSeen,
             defaultApp = { helping = true },
+            info = openInfo,
         ),
     )
     if (helping) DefaultAppHelp(
@@ -149,6 +152,7 @@ fun ScansScreen(scans: List<Scan>, justSaved: String?, showHint: Boolean, thumbn
                 stringResource(R.string.tab_scans), Modifier.weight(1f).semantics { heading() },
                 color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge,
             )
+            InfoButton(actions.info, MaterialTheme.colorScheme.onSurfaceVariant)
             Menu(stringResource(R.string.more)) { close -> Entry(R.string.default_app) { close(); actions.defaultApp() } }
         }
         if (scans.isEmpty()) Empty(actions.scan) else {

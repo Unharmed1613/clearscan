@@ -92,6 +92,13 @@ class ScansScreenTest {
         rule.runOnIdle { assertEquals(1, scans) }
     }
 
+    @Test fun infoIsNextToTheMenu() {
+        var opened = 0
+        screen(ScansActions(info = { opened++ }))
+        rule.onNodeWithContentDescription(text(R.string.info_page_title)).performClick()
+        rule.runOnIdle { assertEquals(1, opened) }
+    }
+
     @Test fun hintDisappearsForGood() {
         val name = "scans-test"
         // Before as well: the settings are written a moment later, possibly after the deletion below.

@@ -36,6 +36,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import eu.clearscan.app.info.InfoScreen
+import eu.clearscan.app.info.ThisApp
 import eu.clearscan.app.ui.MainTab
 import eu.clearscan.app.ui.MainTabs
 import eu.clearscan.app.ui.camera.CameraRoute
@@ -80,10 +82,12 @@ private fun App(graph: Graph, showBars: (onCamera: Boolean) -> Unit) {
     var replacing by rememberSaveable { mutableStateOf<String?>(null) }
     // The list of scans instead of the camera, while no page is being checked.
     var listing by rememberSaveable { mutableStateOf(false) }
+    // The info page, on top of camera or list.
+    var informing by rememberSaveable { mutableStateOf(false) }
     // The scan that offers sharing directly, until the user leaves the list.
     var justSaved by rememberSaveable { mutableStateOf<String?>(null) }
     // If the system restored the page the user was on, there is nothing to ask.
-    var askAboutDraft by remember { mutableStateOf(graph.draftFromLastRun && editing == null && replacing == null && pages.isNotEmpty()) }
+    var askAboutDraft by remember { mutableStateOf(graph.draftFromLastRun && editing == null && replacing == null && !informing && pages.isNotEmpty()) }
     LaunchedEffect(Unit) { if (!askAboutDraft) graph.draftFromLastRun = false }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -103,11 +107,13 @@ private fun App(graph: Graph, showBars: (onCamera: Boolean) -> Unit) {
     LaunchedEffect(Unit) { scans.messages.collectLatest { snackbar.showSnackbar(context.getString(it)) } }
 
     val page = pages.find { it.id == editing }
-    val onCamera = page == null && !listing && saving == null
+    val onCamera = page == null && !listing && !informing && saving == null
     LaunchedEffect(onCamera) { showBars(onCamera) }
     fun toCamera() { listing = false; justSaved = null; editing = null }
     Box(Modifier.fillMaxSize()) {
-        if (page != null) {
+        if (informing) {
+            InfoScreen(ThisApp, onBack = { informing = false })
+        } else if (page != null) {
             BackHandler { if (saving == null) toCamera() }
             EditRoute(
                 edit, pages, page.id, open = { editing = it }, toCamera = ::toCamera,
@@ -118,7 +124,7 @@ private fun App(graph: Graph, showBars: (onCamera: Boolean) -> Unit) {
             BackHandler { toCamera() }
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f)) {
-                    ScansRoute(scans, justSaved, ::toCamera, tell = { scope.launch { snackbar.showSnackbar(context.getString(it)) } })
+                    ScansRoute(scans, justSaved, ::toCamera, openInfo = { informing = true }, tell = { scope.launch { snackbar.showSnackbar(context.getString(it)) } })
                 }
                 MainTabs(MainTab.SCANS) { toCamera() }
             }
@@ -131,7 +137,7 @@ private fun App(graph: Graph, showBars: (onCamera: Boolean) -> Unit) {
             BackHandler(retake != null) { cancelRetake() }
             CameraRoute(
                 camera, pages.size, active = !askAboutDraft,
-                openPages = { editing = pages.lastOrNull()?.id }, openScans = { listing = true },
+                openPages = { editing = pages.lastOrNull()?.id }, openScans = { listing = true }, openInfo = { informing = true },
                 retake, ::cancelRetake,
             )
         }
