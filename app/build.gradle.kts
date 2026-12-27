@@ -105,6 +105,10 @@ dependencies {
     implementation(libs.serialization.json)
     debugImplementation(libs.compose.ui.test.manifest)
 
+    // camera-view brings in Fragment 1.1.0, which Google Play reports as outdated.
+    // The app does not use Fragment itself; this only raises the version.
+    constraints { implementation(libs.androidx.fragment) }
+
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.test)
     testImplementation(libs.pdfbox)
