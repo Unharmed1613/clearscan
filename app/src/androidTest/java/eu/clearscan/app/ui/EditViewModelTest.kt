@@ -10,8 +10,11 @@ import eu.clearscan.app.core.geometry.Quad
 import eu.clearscan.app.draft.DraftPage
 import eu.clearscan.app.draft.DraftStore
 import eu.clearscan.app.draft.PageFilter
+import eu.clearscan.app.draft.PhotoIntake
 import eu.clearscan.app.freshDir
+import eu.clearscan.app.imaging.OpenCvDocumentDetector
 import eu.clearscan.app.imaging.PageRenderer
+import eu.clearscan.app.imaging.PaperScene
 import eu.clearscan.app.save.SaveScan
 import eu.clearscan.app.scans.ScanStore
 import eu.clearscan.app.ui.edit.EditViewModel
@@ -191,5 +194,13 @@ class EditViewModelTest {
         withContext(Dispatchers.Main) { model.rotate(page) }
         assertEquals(R.string.storage_failed, withTimeout(3000) { model.finished.first() }.text)
         assertEquals(0, draft.pages.value.single().rotation)
+    }
+
+    /** A shared photo that arrives together with an old draft must survive "Discard". */
+    @Test fun discardThenImportKeepsTheNewPhotos() = runBlocking {
+        draft.add(page)
+        withContext(Dispatchers.Main) { model.discard() }.join()
+        val new = PhotoIntake(draft, OpenCvDocumentDetector(), PageRenderer())(draft.newPhotoFile().also { PaperScene(130, paper = 130, text = false).savePhoto(it, 300, 400) })
+        assertEquals(listOf(new), draft.pages.value.map { it.id })
     }
 }

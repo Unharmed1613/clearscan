@@ -18,6 +18,7 @@ import eu.clearscan.app.save.SaveResult
 import eu.clearscan.app.save.SaveScan
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -88,7 +89,8 @@ class EditViewModel(
 
     fun remove(page: DraftPage) = edit { draft.remove(page.id); remember(page.id, emptyList()) }
 
-    fun discard() = edit { draft.clear(); history.value = emptyMap() }
+    /** Done when the draft is empty, so that new pages can follow. */
+    fun discard(): Job = edit { draft.clear(); history.value = emptyMap() }
 
     /** An edit of one page that can be taken back. */
     private fun change(page: DraftPage, edit: (DraftPage) -> DraftPage) = edit { apply(page, edit) }
@@ -104,10 +106,8 @@ class EditViewModel(
     }
 
     /** With a full storage the draft cannot be written; the last stored state stays. */
-    private fun edit(change: suspend () -> Unit) {
-        viewModelScope.launch {
-            try { editing.withLock { change() } } catch (_: IOException) { _finished.send(Message(R.string.storage_failed)) }
-        }
+    private fun edit(change: suspend () -> Unit): Job = viewModelScope.launch {
+        try { editing.withLock { change() } } catch (_: IOException) { _finished.send(Message(R.string.storage_failed)) }
     }
 
     /** The photo turned as the page will be, or null if it cannot be read. */

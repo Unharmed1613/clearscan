@@ -57,6 +57,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -113,6 +114,7 @@ fun CameraRoute(
     openPages: () -> Unit,
     openScans: () -> Unit,
     openInfo: () -> Unit,
+    importPhotos: () -> Unit,
     retake: Retake? = null,
     cancelRetake: () -> Unit = {},
 ) {
@@ -137,7 +139,7 @@ fun CameraRoute(
     Column(Modifier.fillMaxSize().background(Color.Black)) {
         Box(Modifier.weight(1f).fillMaxWidth().consumeWindowInsets(WindowInsets.navigationBars), Alignment.Center) {
             if (granted) {
-                LiveCamera(model, if (retake == null) pageCount else 0, openPages, retake?.id)
+                LiveCamera(model, if (retake == null) pageCount else 0, openPages, importPhotos, retake?.id)
             } else {
                 Message(stringResource(R.string.permission_title), stringResource(R.string.permission_text), stringResource(R.string.permission_button)) {
                     // Android shows its question again only while it offers a rationale; afterwards only the settings help.
@@ -148,6 +150,8 @@ fun CameraRoute(
                     }
                 }
                 if (pageCount > 0) PagesButton(pageCount, openPages, Modifier.align(Alignment.BottomStart).safeDrawingPadding().padding(24.dp))
+                // Works without the camera.
+                if (retake == null) PhotosButton(importPhotos, Modifier.align(Alignment.BottomEnd).safeDrawingPadding().padding(24.dp))
             }
             if (retake == null) InfoButton(openInfo, Color.White, Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(4.dp), enabled = !busy)
         }
@@ -184,7 +188,12 @@ private fun PagesButton(count: Int, onClick: () -> Unit, modifier: Modifier, ena
     FilledTonalButton(onClick, modifier, enabled) { Text(pluralStringResource(R.plurals.pages, count, count)) }
 
 @Composable
-private fun LiveCamera(model: CameraViewModel, pageCount: Int, openPages: () -> Unit, replaceId: String?) {
+private fun PhotosButton(onClick: () -> Unit, modifier: Modifier, enabled: Boolean = true) = IconButton(
+    onClick, modifier, enabled, colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White, disabledContentColor = Color.White.copy(alpha = 0.5f)),
+) { Icon(painterResource(R.drawable.ic_photos), stringResource(R.string.import_photos)) }
+
+@Composable
+private fun LiveCamera(model: CameraViewModel, pageCount: Int, openPages: () -> Unit, importPhotos: () -> Unit, replaceId: String?) {
     val replacing by rememberUpdatedState(replaceId)
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
@@ -279,6 +288,7 @@ private fun LiveCamera(model: CameraViewModel, pageCount: Int, openPages: () -> 
                     color = FrameBlue, strokeWidth = 5.dp, trackColor = Color.Transparent,
                 )
             }
+            if (replaceId == null) PhotosButton(importPhotos, Modifier.align(Alignment.CenterEnd), enabled = !busy)
             Shutter(enabled = !busy && !failed && camera != null, busy = busy, ::shoot, Modifier.align(Alignment.Center))
         }
     }

@@ -121,4 +121,14 @@
     <string name="move_back">Move page %1$d back</string>
     <string name="retake">Take again</string>
     <string name="retake_page">Take page %1$d again</string>
+
+    <!-- Photos from other apps -->
+    <string name="import_photos">Import photos</string>
+    <string name="import_progress">Photo %1$d of %2$d</string>
+    <string name="import_no_space">Not enough storage for all photos. Free up some space and import the missing ones again.</string>
+    <string name="no_photo_app">This phone has no app to choose photos with.</string>
+    <plurals name="import_unreadable">
+        <item quantity="one">%d photo could not be opened.</item>
+        <item quantity="other">%d photos could not be opened.</item>
+    </plurals>
 </resources>

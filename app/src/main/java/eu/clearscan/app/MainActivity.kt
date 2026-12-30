@@ -1,13 +1,17 @@
 package eu.clearscan.app
 
 import android.graphics.Color
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,6 +49,8 @@ import eu.clearscan.app.ui.camera.CameraViewModel
 import eu.clearscan.app.ui.camera.Retake
 import eu.clearscan.app.ui.edit.EditRoute
 import eu.clearscan.app.ui.edit.EditViewModel
+import eu.clearscan.app.ui.photos.ImportDialog
+import eu.clearscan.app.ui.photos.ImportViewModel
 import eu.clearscan.app.ui.scans.ScansRoute
 import eu.clearscan.app.ui.scans.ScansViewModel
 import eu.clearscan.app.ui.theme.ClearscanTheme
@@ -74,6 +80,7 @@ private fun App(graph: Graph, showBars: (onCamera: Boolean) -> Unit) {
     val camera = viewModel { CameraViewModel(graph.draft, graph.detector, graph.intake, graph.settings) }
     val edit = viewModel { EditViewModel(graph.draft, graph.renderer, graph.saveScan) }
     val scans = viewModel { ScansViewModel(context.applicationContext, graph.scans, graph.settings) }
+    val imports = viewModel { ImportViewModel(graph.photoImport, edit.saving) }
     val pages by graph.draft.pages.collectAsStateWithLifecycle()
     val saving by edit.saving.collectAsStateWithLifecycle()
     // The page being checked; null is the camera or the list.
@@ -103,6 +110,34 @@ private fun App(graph: Graph, showBars: (onCamera: Boolean) -> Unit) {
             }
             snackbar.showSnackbar(context.getString(message.text))
         }
+    }
+    val waiting by imports.waiting.collectAsStateWithLifecycle()
+    val progress by imports.progress.collectAsStateWithLifecycle()
+    // The question about the last scan comes first, its answer decides what the photos are added to.
+    LaunchedEffect(waiting, askAboutDraft) { if (waiting && !askAboutDraft) imports.start() }
+    LaunchedEffect(Unit) {
+        imports.finished.collect { result ->
+            result.ids.firstOrNull()?.let {
+                editing = it
+                replacing = null
+                listing = false
+                informing = false
+                justSaved = null
+            }
+            val problem = when {
+                result.noSpace -> context.getString(R.string.import_no_space)
+                result.unreadable > 0 -> context.resources.getQuantityString(R.plurals.import_unreadable, result.unreadable, result.unreadable)
+                else -> null
+            }
+            if (problem != null) scope.launch { snackbar.showSnackbar(problem) }
+        }
+    }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { imports.add(it) }
+    fun pickPhotos() = try {
+        picker.launch(PickVisualMediaRequest.Builder().setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly).setOrderedSelection(true).build())
+    } catch (_: ActivityNotFoundException) {
+        scope.launch { snackbar.showSnackbar(context.getString(R.string.no_photo_app)) }
+        Unit
     }
     LaunchedEffect(Unit) { scans.messages.collectLatest { snackbar.showSnackbar(context.getString(it)) } }
 
@@ -136,14 +171,15 @@ private fun App(graph: Graph, showBars: (onCamera: Boolean) -> Unit) {
             fun cancelRetake() { editing = replacing; replacing = null }
             BackHandler(retake != null) { cancelRetake() }
             CameraRoute(
-                camera, pages.size, active = !askAboutDraft,
-                openPages = { editing = pages.lastOrNull()?.id }, openScans = { listing = true }, openInfo = { informing = true },
+                camera, pages.size, active = !askAboutDraft && !waiting && progress == null,
+                openPages = { editing = pages.lastOrNull()?.id }, openScans = { listing = true }, openInfo = { informing = true }, importPhotos = ::pickPhotos,
                 retake, ::cancelRetake,
             )
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(bottom = 112.dp))
     }
 
+    progress?.let { ImportDialog(it, imports::cancel) }
     if (askAboutDraft) {
         fun answered() { askAboutDraft = false; graph.draftFromLastRun = false }
         AlertDialog(
@@ -152,7 +188,7 @@ private fun App(graph: Graph, showBars: (onCamera: Boolean) -> Unit) {
             title = { Text(stringResource(R.string.resume_title)) },
             text = { Text(pluralStringResource(R.plurals.resume_text, pages.size, pages.size)) },
             confirmButton = { TextButton({ editing = pages.lastOrNull()?.id; answered() }) { Text(stringResource(R.string.resume_continue)) } },
-            dismissButton = { TextButton({ edit.discard(); answered() }) { Text(stringResource(R.string.resume_discard)) } },
+            dismissButton = { TextButton({ scope.launch { edit.discard().join(); answered() } }) { Text(stringResource(R.string.resume_discard)) } },
         )
     }
 }

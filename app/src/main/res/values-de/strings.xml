@@ -118,4 +118,14 @@
     <string name="move_back">Seite %1$d nach hinten</string>
     <string name="retake">Neu aufnehmen</string>
     <string name="retake_page">Seite %1$d neu aufnehmen</string>
+
+    <!-- Photos from other apps -->
+    <string name="import_photos">Fotos importieren</string>
+    <string name="import_progress">Foto %1$d von %2$d</string>
+    <string name="import_no_space">Der Speicherplatz reicht nicht für alle Fotos. Schaffe Platz und importiere die fehlenden noch einmal.</string>
+    <string name="no_photo_app">Auf diesem Handy gibt es keine App, mit der du Fotos auswählen kannst.</string>
+    <plurals name="import_unreadable">
+        <item quantity="one">%d Foto ließ sich nicht öffnen.</item>
+        <item quantity="other">%d Fotos ließen sich nicht öffnen.</item>
+    </plurals>
 </resources>
