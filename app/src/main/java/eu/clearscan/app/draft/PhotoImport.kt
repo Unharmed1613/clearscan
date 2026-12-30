@@ -1,6 +1,7 @@
 package eu.clearscan.app.draft
 
 import android.content.ContentResolver
+import android.content.res.AssetFileDescriptor
 import android.net.Uri
 import android.os.CancellationSignal
 import eu.clearscan.app.imaging.makeReadable
@@ -13,10 +14,12 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.util.concurrent.atomic.AtomicReference
 
 /** [ids] are the new pages. With [noSpace] the photos after them were not tried any more. */
 data class ImportResult(val ids: List<String>, val unreadable: Int, val noSpace: Boolean)
@@ -61,10 +64,14 @@ class PhotoImport(private val resolver: ContentResolver, private val draft: Draf
 
     private suspend fun copy(uri: Uri, photo: File) {
         val signal = CancellationSignal()
+        val opened = AtomicReference<AssetFileDescriptor>()
         val copying = copies.async {
             try {
                 val source = resolver.openAssetFileDescriptor(uri, "r", signal) ?: throw FileNotFoundException("No file")
+                opened.set(source)
                 source.createInputStream().use { input ->
+                    // Cancelled while it was being opened.
+                    signal.throwIfCanceled()
                     photo.outputStream().use { output ->
                         val buffer = ByteArray(64 * 1024)
                         var size = 0L
@@ -87,6 +94,8 @@ class PhotoImport(private val resolver: ContentResolver, private val draft: Draf
             copying.await()
         } catch (e: CancellationException) {
             signal.cancel()
+            // Wakes a read that is still waiting for the other app.
+            copies.launch { runCatching { opened.get()?.close() } }
             copying.invokeOnCompletion { photo.delete() }
             throw e
         }

@@ -18,7 +18,12 @@ import kotlinx.coroutines.launch
 data class ImportProgress(val number: Int, val total: Int)
 
 /** Photos that were chosen or shared, until they are pages. To be called on the main thread. */
-class ImportViewModel(private val import: PhotoImport, private val saving: StateFlow<Pair<Int, Int>?>) : ViewModel() {
+class ImportViewModel(
+    private val import: PhotoImport,
+    private val saving: StateFlow<Pair<Int, Int>?>,
+    /** Told about photos that are not needed any more. */
+    private val release: (List<Uri>) -> Unit = {},
+) : ViewModel() {
     private val queue = ArrayDeque<List<Uri>>()
     private var job: Job? = null
     private val _waiting = MutableStateFlow(false)
@@ -53,7 +58,9 @@ class ImportViewModel(private val import: PhotoImport, private val saving: State
 
     /** Also drops what is still waiting. Pages that are finished stay. */
     fun cancel() {
+        val dropped = queue.flatten()
         queue.clear()
+        release(dropped)
         _waiting.value = false
         job?.cancel()
         job = null
@@ -66,6 +73,8 @@ class ImportViewModel(private val import: PhotoImport, private val saving: State
             result = import(photos, { ids += it }) { number, total -> _progress.value = ImportProgress(number, total) }
         } finally {
             _progress.value = null
+            // The same photo can be shared twice.
+            release(photos - queue.flatten().toSet())
             _finished.trySend(result ?: ImportResult(ids, 0, noSpace = false))
         }
     }

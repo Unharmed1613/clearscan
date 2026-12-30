@@ -27,12 +27,15 @@ class ScanTileTest {
     private fun text(id: Int, vararg args: Any) = appContext.getString(id, *args)
     private val shutter get() = text(R.string.take_photo)
 
+    private var mine = false
+
     @Before fun prepare() {
-        assumeTrue(draft.pages.value.isEmpty())
+        assumeTrue(draft.pages.value.isEmpty()); mine = true
         InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(appContext.packageName, Manifest.permission.CAMERA)
     }
 
-    @After fun clean() { Screen.leave(); runBlocking { draft.clear() }; Screen.leave() }
+    // Also runs when the assumption did not hold.
+    @After fun clean() { if (mine) { Screen.leave(); runBlocking { draft.clear() }; Screen.leave() } }
 
     private fun tap() = appContext.startActivity(scanIntent(appContext))
 

@@ -128,7 +128,8 @@ fun EditScreen(
     val index = pages.indexOfFirst { it.id == pageId }
     val page = pages.getOrNull(index) ?: return
     val enabled = saving == null
-    var deleting by remember { mutableStateOf(false) }
+    // Only for the page it was asked about: shared photos can bring another one to the screen.
+    var deleting by remember(pageId) { mutableStateOf(false) }
     var filtering by rememberSaveable { mutableStateOf(false) }
     var ordering by rememberSaveable { mutableStateOf(false) }
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {

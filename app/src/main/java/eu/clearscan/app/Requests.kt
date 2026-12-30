@@ -25,10 +25,12 @@ fun requestOf(intent: Intent, ownAuthority: String): Request? = when {
     else -> null
 }
 
-/** Hands on the right to read [photos], which is only lent to the activity they were shared with. */
+/**
+ * Without the right to read [photos]: Android repeats this intent when the closed app is opened from the recent apps, and
+ * would refuse to, as the right is long gone by then. See [ShareActivity].
+ */
 fun importIntent(context: Context, photos: List<Uri>): Intent = mainIntent(context, ACTION_IMPORT).apply {
     clipData = photos.firstOrNull()?.let { first -> ClipData.newRawUri(null, first).also { clip -> photos.drop(1).forEach { clip.addItem(ClipData.Item(it)) } } }
-    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
 }
 
 fun scanIntent(context: Context): Intent = mainIntent(context, ACTION_SCAN)

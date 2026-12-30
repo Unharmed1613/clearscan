@@ -28,8 +28,9 @@ import java.io.File
 class ImportViewModelTest {
     private val source = freshDir("import-model-source")
     private val draft = DraftStore(freshDir("import-model-test"))
+    private val released = mutableListOf<Uri>()
     private val saving = MutableStateFlow<Pair<Int, Int>?>(null)
-    private val model = ImportViewModel(PhotoImport(appContext.contentResolver, draft, PhotoIntake(draft, OpenCvDocumentDetector(), PageRenderer())), saving)
+    private val model = ImportViewModel(PhotoImport(appContext.contentResolver, draft, PhotoIntake(draft, OpenCvDocumentDetector(), PageRenderer())), saving, release = { released += it })
 
     private fun picture(width: Int): Uri = Uri.fromFile(
         File(source, "$width").also { file -> file.outputStream().use { PaperScene(130, paper = 130, text = false).bitmap(width, 400).compress(Bitmap.CompressFormat.PNG, 95, it) } },
@@ -71,6 +72,17 @@ class ImportViewModelTest {
         onMain { model.cancel() }
         val result = withTimeout(2000) { model.finished.first() }
         assertEquals(listOf(300), widths); assertEquals(draft.pages.value.map { it.id }, result.ids); assertNull(model.progress.value)
+    }
+
+    @Test fun releasesEachPhotoOnceItIsNotNeeded() = runBlocking {
+        val (a, b, c) = listOf(picture(300), picture(310), picture(320))
+        onMain { model.add(listOf(a, b)); model.add(listOf(a, c)); model.start() }
+        result()
+        assertEquals(listOf(b), onMain { released.take(1) })
+        result()
+        assertEquals(listOf(b, a, c), onMain { released.toList() })
+        onMain { model.add(listOf(b)); model.cancel() }
+        assertEquals(listOf(b, a, c, b), released)
     }
 
     @Test fun afterCancellingTheNextImportWorks() = runBlocking {

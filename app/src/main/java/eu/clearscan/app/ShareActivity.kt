@@ -9,15 +9,12 @@ class ShareActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val photos = sharedPhotos(intent, "$packageName.files")
-        if (photos.isNotEmpty()) {
-            val request = importIntent(this, photos)
-            try {
-                startActivity(request)
-            } catch (_: SecurityException) {
-                // One of them was sent without the right to read it. The import counts those that cannot be opened.
-                startActivity(request.apply { flags = flags and Intent.FLAG_GRANT_READ_URI_PERMISSION.inv() })
-            }
+        photos.forEach {
+            // The right is only lent to this activity. The main activity gives it back after the import.
+            // Without one the photo cannot be opened later, which the import tells.
+            runCatching { grantUriPermission(packageName, it, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
         }
+        if (photos.isNotEmpty()) startActivity(importIntent(this, photos))
         finish()
     }
 }

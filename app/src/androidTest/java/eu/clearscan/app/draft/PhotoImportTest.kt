@@ -2,13 +2,22 @@ package eu.clearscan.app.draft
 
 import android.graphics.Bitmap
 import android.net.Uri
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import eu.clearscan.app.appContext
 import eu.clearscan.app.freshDir
 import eu.clearscan.app.imaging.OpenCvDocumentDetector
 import eu.clearscan.app.imaging.PageRenderer
 import eu.clearscan.app.imaging.PaperScene
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -61,6 +70,27 @@ class PhotoImportTest {
         draft.pages.value.single().quad.corners.zip(scene.quad(900, 1200).corners).forEach { (a, b) ->
             assertEquals(b.x, a.x, 0.015f); assertEquals(b.y, a.y, 0.015f)
         }
+    }
+
+    /** Whoever sends the photo has to learn that nobody is waiting for it any more. */
+    @Test fun cancellingClosesTheSource() = runBlocking {
+        val pipe = File(source, "pipe").also { Os.mkfifo(it.path, OsConstants.S_IRUSR or OsConstants.S_IWUSR) }
+        val job = launch(Dispatchers.Default) { import(listOf(Uri.fromFile(pipe))) { _, _ -> } }
+        // Opening waits for the reader, which then waits for bytes that never come.
+        val writer = withContext(Dispatchers.IO) { Os.open(pipe.path, OsConstants.O_WRONLY, 0) }
+        try {
+            delay(300)
+            withTimeout(2000) { job.cancelAndJoin() }
+            delay(1000)
+            try {
+                Os.write(writer, ByteArray(1), 0, 1); fail("Still open")
+            } catch (e: ErrnoException) {
+                assertEquals(OsConstants.EPIPE, e.errno)
+            }
+        } finally {
+            Os.close(writer)
+        }
+        assertNoStrayPhotos()
     }
 
     @Test fun cancellingKeepsFinishedPages() = runBlocking {

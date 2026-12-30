@@ -201,4 +201,17 @@ class EditScreenTest {
         rule.onNodeWithText(text(R.string.delete)).performClick()
         rule.runOnIdle { assertEquals(listOf("retake b", "delete b"), calls) }
     }
+
+    /** Shared photos can arrive while the question is open. The answer must not hit one of them. */
+    @Test fun questionAboutDeletingBelongsToItsPage() {
+        var shown by mutableStateOf("a")
+        val deleted = mutableListOf<String>()
+        rule.setContent { EditScreen(pages, shown, { image }, null, EditActions(delete = { deleted += it.id })) }
+        rule.onNodeWithContentDescription(appContext.getString(R.string.more)).performClick()
+        rule.onNodeWithText(appContext.getString(R.string.delete_page)).performClick()
+        rule.onNodeWithText(appContext.getString(R.string.delete)).assertIsDisplayed()
+        rule.runOnIdle { shown = "b" }
+        rule.onNodeWithText(appContext.getString(R.string.delete)).assertDoesNotExist()
+        assertTrue(deleted.isEmpty())
+    }
 }

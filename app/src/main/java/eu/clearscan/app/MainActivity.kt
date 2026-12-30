@@ -97,7 +97,10 @@ private fun App(graph: Graph, requests: MutableList<Request>, showBars: (onCamer
     val camera = viewModel { CameraViewModel(graph.draft, graph.detector, graph.intake, graph.settings) }
     val edit = viewModel { EditViewModel(graph.draft, graph.renderer, graph.saveScan) }
     val scans = viewModel { ScansViewModel(context.applicationContext, graph.scans, graph.settings) }
-    val imports = viewModel { ImportViewModel(graph.photoImport, edit.saving) }
+    val imports = viewModel { ImportViewModel(graph.photoImport, edit.saving, release = { photos ->
+        val app = context.applicationContext
+        photos.forEach { runCatching { app.revokeUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION) } }
+    }) }
     val pages by graph.draft.pages.collectAsStateWithLifecycle()
     val saving by edit.saving.collectAsStateWithLifecycle()
     // The page being checked; null is the camera or the list.
@@ -149,10 +152,17 @@ private fun App(graph: Graph, requests: MutableList<Request>, showBars: (onCamer
             if (problem != null) scope.launch { snackbar.showSnackbar(problem) }
         }
     }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { imports.add(it) }
+    // The camera keeps running behind the picker and must not take a photo by itself.
+    var picking by rememberSaveable { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) {
+        picking = false
+        imports.add(it)
+    }
     fun pickPhotos() = try {
+        picking = true
         picker.launch(PickVisualMediaRequest.Builder().setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly).setOrderedSelection(true).build())
     } catch (_: ActivityNotFoundException) {
+        picking = false
         scope.launch { snackbar.showSnackbar(context.getString(R.string.no_photo_app)) }
         Unit
     }
@@ -203,7 +213,7 @@ private fun App(graph: Graph, requests: MutableList<Request>, showBars: (onCamer
             fun cancelRetake() { editing = replacing; replacing = null }
             BackHandler(retake != null) { cancelRetake() }
             CameraRoute(
-                camera, pages.size, active = !askAboutDraft && requests.isEmpty() && !waiting && progress == null,
+                camera, pages.size, active = !picking && !askAboutDraft && requests.isEmpty() && !waiting && progress == null,
                 openPages = { editing = pages.lastOrNull()?.id }, openScans = { listing = true }, openInfo = { informing = true }, importPhotos = ::pickPhotos,
                 retake, ::cancelRetake,
             )
