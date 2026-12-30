@@ -26,6 +26,14 @@ class TurnsTest {
         assertTrue(turns.maySchedule())
     }
 
+    /** Android tells a cancelled job only later. What is scheduled in between must not rely on it. */
+    @Test fun aCancelledJobTakesNoMoreWishes() {
+        turns.begin(job)
+        turns.cancel()
+        assertTrue(turns.maySchedule())
+        assertFalse(turns.another(job, RunResult.DONE))
+    }
+
     @Test fun aStoppedJobDoesNotEndTheNextOne() {
         turns.begin(job); turns.end(job)
         val next = Any()

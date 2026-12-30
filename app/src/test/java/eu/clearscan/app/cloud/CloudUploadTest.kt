@@ -5,6 +5,7 @@ import eu.clearscan.app.scans.Scan
 import eu.clearscan.app.scans.ScanStore
 import eu.clearscan.app.scans.Upload
 import eu.clearscan.app.scans.UploadState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -118,6 +119,40 @@ class CloudUploadTest {
         dropbox.answer = { if (it == "a.pdf") HttpResponse(500) else HttpResponse(200, "{}") }
         assertEquals(RunResult.LATER, cloud.run())
         assertEquals(listOf(UploadState.WAITING, UploadState.DONE), listOf(state(a), state(b)))
+    }
+
+    /** A connection may break at one scan each time, for example when the service hangs up on it. */
+    @Test fun aScanThatAlwaysBreaksOffLetsTheOthersThrough() = runBlocking {
+        connect(); val a = scan("a", 1); val b = scan("b", 2); cloud.queue(a.id); cloud.queue(b.id)
+        dropbox.answer = { if (it == "a.pdf") throw IOException("Broken pipe") else HttpResponse(200, "{}") }
+        assertEquals(RunResult.LATER, cloud.run())
+        assertEquals(listOf(UploadState.WAITING, UploadState.DONE), listOf(state(a), state(b)))
+    }
+
+    @Test fun twoBreaksInARowMeanNoNetwork() = runBlocking {
+        connect(); for (i in 1..4) cloud.queue(scan("s$i", i.toLong()).id)
+        var tries = 0
+        dropbox.answer = { tries++; throw IOException("No network") }
+        assertEquals(RunResult.LATER, cloud.run())
+        assertEquals(2, tries)
+    }
+
+    /** Android gives a job limited time. The scan that used it up goes to the back. */
+    @Test fun afterAStopTheOthersGoFirst() = runBlocking {
+        connect(); val a = scan("a", 1); val b = scan("b", 2); cloud.queue(a.id); cloud.queue(b.id)
+        dropbox.before = { throw CancellationException("Stopped") }
+        try { cloud.run() } catch (_: CancellationException) { }
+        dropbox.before = { }
+        assertEquals(RunResult.DONE, cloud.run())
+        assertEquals(listOf("b.pdf", "a.pdf"), dropbox.names)
+    }
+
+    @Test fun anAnswerThatCannotBeStoredIsNoCrash() = runBlocking {
+        val state = cloud.begin()
+        // A folder in the way: nothing can be written any more.
+        File(temp.root, "link.tmp").mkdirs()
+        cloud.finishSignIn(state, "code")
+        assertEquals(CloudMessage.NOT_CONNECTED, cloud.message.value)
     }
 
     @Test fun refusalsFailWithAReason() = runBlocking {

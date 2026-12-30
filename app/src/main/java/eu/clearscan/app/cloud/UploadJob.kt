@@ -37,6 +37,9 @@ class Turns {
         return goOn
     }
 
+    /** Whatever is running ends soon. Android says so only later, too late for a job that is scheduled right away. */
+    @Synchronized fun cancel() { running = null; again = false }
+
     /** Does nothing if another job is running by now. */
     @Synchronized fun end(job: Any) { if (running === job) { running = null; again = false } }
 }
@@ -50,7 +53,10 @@ class UploadJob : JobService() {
         work = graph.scope.launch {
             var result = RunResult.LATER
             try {
-                do result = graph.cloud.run() while (turns.another(params, result))
+                do {
+                    result = RunResult.LATER
+                    result = graph.cloud.run()
+                } while (turns.another(params, result))
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -87,6 +93,9 @@ class UploadJob : JobService() {
             if (turns.maySchedule()) scheduler(context).schedule(jobInfo(context, onlyWifi))
         }
 
-        fun cancel(context: Context) = scheduler(context).cancel(ID)
+        fun cancel(context: Context) {
+            turns.cancel()
+            scheduler(context).cancel(ID)
+        }
     }
 }

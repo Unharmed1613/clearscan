@@ -1,5 +1,9 @@
 package eu.clearscan.app.cloud
 
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -82,7 +86,8 @@ class CloudFilesTest {
         answer(200, """{"files":[]}"""); answer(200, """{"files":[]}"""); answer(200, """{"id":"f1"}""")
         answer(200, location = "https://www.googleapis.com/upload/drive/v3/files?upload_id=u"); answer(200)
         upload(CloudService.GOOGLE_DRIVE)
-        assertTrue(requests[0].query().getValue("q").contains("key='scan' and value='scan-1'"))
+        assertEquals("appProperties has { key='scan' and value='scan-1' } and trashed = false", requests[0].query().getValue("q"))
+        assertEquals("mimeType = 'application/vnd.google-apps.folder' and name = 'clearscan' and trashed = false", requests[1].query().getValue("q"))
         assertEquals("""{"name":"clearscan","mimeType":"application/vnd.google-apps.folder"}""", requests[2].body!!.text())
         val about = jsonOf(requests[3].body!!.text())
         assertEquals("$name.pdf", about.text("name"))
@@ -112,6 +117,62 @@ class CloudFilesTest {
         assertThrows(CloudFullException::class.java) { upload(CloudService.DROPBOX) }
         answer(200, """{"files":[]}"""); answer(200, """{"files":[{"id":"f"}]}"""); answer(403, """{"error":{"errors":[{"reason":"storageQuotaExceeded"}]}}""")
         assertThrows(CloudFullException::class.java) { upload(CloudService.GOOGLE_DRIVE) }
+    }
+
+    /** Google words "too fast" much like "full"; this is one of its messages as users report it. */
+    @Test fun tooFastIsNotFull() {
+        for (reason in listOf("rateLimitExceeded", "dailyLimitExceeded")) {
+            answers.clear()
+            answer(403, """{"error":{"message":"Quota exceeded for quota metric 'Queries'","errors":[{"reason":"$reason"}]}}""")
+            val refusal = assertThrows(CloudException::class.java) { upload(CloudService.GOOGLE_DRIVE) }
+            assertFalse(reason, refusal is CloudFullException || refusal.lasting)
+        }
+    }
+
+    /** Sent in parts, the file must come out whole and in order. */
+    @Test fun dropboxTakesALongScanInParts() {
+        val part = 100L * 1024 * 1024
+        java.io.RandomAccessFile(pdf, "rw").use { file ->
+            file.setLength(2 * part + 5)
+            for ((at, mark) in listOf(0L to 'a', part to 'b', 2 * part to 'c')) { file.seek(at); file.write(mark.code) }
+        }
+        answer(200, """{"session_id":"s"}"""); answer(200); answer(200)
+        upload(CloudService.DROPBOX)
+        assertEquals(listOf("start", "append_v2", "finish"), requests.map { it.url.substringAfter("upload_session/") })
+        val cursors = requests.drop(1).map { jsonOf(it.headers.getValue("Dropbox-API-Arg"))!!["cursor"].toString() }
+        assertEquals(listOf("""{"session_id":"s","offset":$part}""", """{"session_id":"s","offset":${2 * part}}"""), cursors)
+        assertEquals(listOf(part, part, 5L), requests.map { it.body!!.length })
+        val firsts = requests.map { request ->
+            var first = -1
+            var sent = 0L
+            request.body!!.writeTo(object : java.io.OutputStream() {
+                override fun write(b: Int) = error("Only in blocks")
+                override fun write(b: ByteArray, off: Int, len: Int) { if (sent == 0L) first = b[off].toInt(); sent += len }
+            })
+            assertEquals(request.body.length, sent)
+            first.toChar()
+        }
+        assertEquals(listOf('a', 'b', 'c'), firsts)
+    }
+
+    /** Without this the rest of a long scan would still go out over mobile data. */
+    @Test fun aStoppedUploadSendsNoMore() {
+        pdf.writeBytes(ByteArray(1024 * 1024))
+        var sent = 0
+        runBlocking {
+            val job = launch(start = CoroutineStart.LAZY, context = Dispatchers.IO) {
+                val own = coroutineContext[Job]!!
+                cloudFiles(CloudService.DROPBOX, access, { request ->
+                    request.body!!.writeTo(object : java.io.OutputStream() {
+                        override fun write(b: Int) = error("Only in blocks")
+                        override fun write(b: ByteArray, off: Int, len: Int) { sent += len; own.cancel() }
+                    })
+                    HttpResponse(200)
+                }).upload("scan-1", name, pdf)
+            }
+            job.start(); job.join()
+        }
+        assertTrue("$sent", sent in 1 until 1024 * 1024)
     }
 
     /** True: asking again brings the same answer. */

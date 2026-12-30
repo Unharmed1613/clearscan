@@ -1,6 +1,9 @@
 package eu.clearscan.app.cloud
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -13,6 +16,7 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import java.io.File
+import java.io.OutputStream
 import java.security.MessageDigest
 import java.util.UUID
 
@@ -41,7 +45,8 @@ private class Calls(private val access: Access, private val transport: Transport
     /** Any answer but "not signed in"; a refused token is renewed once. */
     suspend fun ask(method: String, url: String, headers: Map<String, String> = emptyMap(), body: HttpBody? = null): HttpResponse =
         withContext(Dispatchers.IO) {
-            fun send(token: String) = transport.send(HttpRequest(method, url, headers + ("Authorization" to "Bearer $token"), body))
+            val job = coroutineContext.job
+            fun send(token: String) = transport.send(HttpRequest(method, url, headers + ("Authorization" to "Bearer $token"), body?.whileActive(job)))
             val token = access.token(null)
             val first = send(token)
             if (first.status != 401) return@withContext first
@@ -51,17 +56,26 @@ private class Calls(private val access: Access, private val transport: Transport
         }
 }
 
+/** Breaks off once [job] is cancelled. A file under way would otherwise go out to its end, also over mobile data. */
+private fun HttpBody.whileActive(job: Job) = HttpBody(length) { out ->
+    fun check() { if (job.isCancelled) job.ensureActive() }
+    writeTo(object : OutputStream() {
+        override fun write(b: Int) { check(); out.write(b) }
+        override fun write(b: ByteArray, off: Int, len: Int) { check(); out.write(b, off, len) }
+    })
+}
+
 private fun HttpResponse.orFail(): HttpResponse {
     if (ok) return this
     val reason = text.lowercase()
-    if (status == 413 || status == 507 || status in 400..499 && FULL.any { it in reason }) throw CloudFullException()
-    // Missing, slow, locked and "too many": worth another try.
-    val passing = status !in 400..499 || status in setOf(404, 408, 423, 429) || PASSING.any { it in reason }
-    throw CloudException("Status $status", lasting = !passing)
+    // Missing, slow, locked and "too many": worth another try. Looked at first, as Google also calls "too fast" a quota.
+    val passing = status in setOf(404, 408, 423, 429) || PASSING.any { it in reason }
+    if (!passing && (status == 413 || status == 507 || status in 400..499 && FULL.any { it in reason })) throw CloudFullException()
+    throw CloudException("Status $status", lasting = !passing && status in 400..499)
 }
 
 private val FULL = listOf("insufficient_space", "storagequotaexceeded", "quota exceeded", "quotaexceeded")
-private val PASSING = listOf("ratelimitexceeded", "too_many_write_operations")
+private val PASSING = listOf("ratelimitexceeded", "dailylimitexceeded", "too_many_write_operations")
 
 /** An answer that cannot be read must not pass for an empty folder. */
 private fun HttpResponse.items(name: String): List<JsonObject> =

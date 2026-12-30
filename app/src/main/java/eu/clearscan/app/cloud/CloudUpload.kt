@@ -33,6 +33,9 @@ class CloudUpload(
     private val cancelScheduled: () -> Unit,
 ) {
     private val running = Mutex()
+
+    /** The scan whose upload was stopped, perhaps because it takes longer than Android allows. The others go first. */
+    private var stopped: String? = null
     private val messages = MutableStateFlow<CloudMessage?>(null)
 
     val link: StateFlow<CloudLink?> = store.link
@@ -48,7 +51,11 @@ class CloudUpload(
     /** Takes what the browser came back with. */
     suspend fun finishSignIn(state: String?, code: String?) = withContext(Dispatchers.IO) {
         // Any app can send an answer, so one that nobody waits for is not worth a word.
-        val signIn = state?.let(store::takeSignIn) ?: return@withContext
+        val signIn = try {
+            state?.let(store::takeSignIn)
+        } catch (_: IOException) {
+            return@withContext tell(CloudMessage.NOT_CONNECTED)
+        } ?: return@withContext
         if (code.isNullOrBlank() || !oauth.isFresh(signIn)) return@withContext tell(CloudMessage.NOT_CONNECTED)
         connect {
             val tokens = oauth.exchange(signIn, code)
@@ -111,11 +118,13 @@ class CloudUpload(
     /** Uploads one scan after the other, the oldest first, also those that come in meanwhile. */
     suspend fun run(): RunResult = running.withLock {
         val tried = mutableSetOf<String>()
+        var broken = false
         while (true) {
             val link = link.value
             if (link == null || link.signInAgain) return RunResult.DONE
             scans.refresh()
-            val scan = scans.scans.value.filter { it.waitsFor(link) && it.id !in tried }.minByOrNull { it.createdAt } ?: break
+            val scan = scans.scans.value.filter { it.waitsFor(link) && it.id !in tried }.minWithOrNull(compareBy({ it.id == stopped }, { it.createdAt })) ?: break
+            stopped = scan.id
             try {
                 filesOf(link).upload(scan.id, scan.name, scans.pdf(scan.id))
                 record(scan, link, UploadState.DONE)
@@ -129,9 +138,17 @@ class CloudUpload(
                     else -> tried += scan.id
                 }
             } catch (_: IOException) {
-                // No network, unless the scan has just been deleted.
-                if (scans.find(scan.id) != null) return RunResult.LATER
+                // Twice in a row means that there is no network. Once may be due to the scan, or it has just been deleted.
+                if (scans.find(scan.id) != null) {
+                    tried += scan.id
+                    if (broken) { stopped = null; return RunResult.LATER }
+                    broken = true
+                    stopped = null
+                    continue
+                }
             }
+            broken = false
+            stopped = null
         }
         return if (tried.isEmpty()) RunResult.DONE else RunResult.LATER
     }
