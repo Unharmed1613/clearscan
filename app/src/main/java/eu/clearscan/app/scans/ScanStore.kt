@@ -23,7 +23,7 @@ import java.util.UUID
 private data class Info(val name: String, val createdAt: Long, val pageCount: Int)
 
 /**
- * One folder per scan with scan.pdf, thumb.jpg and info.json, and no common index: list and viewer run in
+ * One folder per scan with scan.pdf, thumb.jpg, info.json and, once it is to be uploaded, upload.json, and no common index: list and viewer run in
  * different processes and never write the same file for different scans.
  */
 class ScanStore(private val dir: File) {
@@ -66,6 +66,16 @@ class ScanStore(private val dir: File) {
         Unit
     }
 
+    /** For the main process only. Does nothing if the scan is gone. */
+    suspend fun setUpload(id: String, upload: Upload) = change {
+        if (find(id) != null) try {
+            write(File(dir, id), UPLOAD, json.encodeToString(upload))
+        } catch (e: IOException) {
+            // Deleted by the viewer at this moment.
+            if (find(id) != null) throw e
+        }
+    }
+
     /** Reads from the disk, because the other process may have changed something. */
     fun find(id: String): Scan? {
         if (!ID.matches(id) || !pdf(id).isFile) return null
@@ -74,7 +84,12 @@ class ScanStore(private val dir: File) {
         } catch (_: Exception) {
             Info(NAMELESS, pdf(id).lastModified(), 0)
         }
-        return Scan(id, info.name, info.createdAt, info.pageCount)
+        val upload = try {
+            File(File(dir, id), UPLOAD).takeIf { it.isFile }?.let { json.decodeFromString<Upload>(it.readText()) }
+        } catch (_: Exception) {
+            null
+        }
+        return Scan(id, info.name, info.createdAt, info.pageCount, upload)
     }
 
     fun pdf(id: String): File = File(File(dir, id), PDF)
@@ -94,19 +109,22 @@ class ScanStore(private val dir: File) {
     private fun read(): List<Scan> =
         dir.list().orEmpty().mapNotNull(::find).sortedWith(compareByDescending<Scan> { it.createdAt }.thenBy { it.id })
 
-    private fun writeInfo(folder: File, info: Info) {
-        val temp = File(folder, "$INFO.tmp")
+    private fun writeInfo(folder: File, info: Info) = write(folder, INFO, json.encodeToString(info))
+
+    private fun write(folder: File, name: String, text: String) {
+        val temp = File(folder, "$name.tmp")
         FileOutputStream(temp).use {
-            it.write(json.encodeToString(info).toByteArray())
+            it.write(text.toByteArray())
             it.fd.sync()
         }
-        Files.move(temp.toPath(), File(folder, INFO).toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+        Files.move(temp.toPath(), File(folder, name).toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
     }
 
     companion object {
         const val PDF = "scan.pdf"
         const val THUMBNAIL = "thumb.jpg"
         private const val INFO = "info.json"
+        private const val UPLOAD = "upload.json"
         private const val NAMELESS = "Scan"
         private val ID = Regex("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
     }

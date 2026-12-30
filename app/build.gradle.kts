@@ -103,6 +103,8 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.opencv)
     implementation(libs.serialization.json)
+    // Google lets Android apps sign in to Drive only this way.
+    implementation(libs.play.services.auth)
     debugImplementation(libs.compose.ui.test.manifest)
 
     // camera-view brings in Fragment 1.1.0, which Google Play reports as outdated.
