@@ -2,6 +2,7 @@ package eu.clearscan.app
 
 import android.content.Context
 import eu.clearscan.app.draft.DraftStore
+import eu.clearscan.app.draft.PhotoImport
 import eu.clearscan.app.draft.PhotoIntake
 import eu.clearscan.app.imaging.OpenCvDocumentDetector
 import eu.clearscan.app.imaging.PageRenderer
@@ -22,6 +23,7 @@ class Graph(context: Context) {
     val renderer = PageRenderer()
     val draft = DraftStore(File(context.filesDir, "draft"))
     val intake = PhotoIntake(draft, detector, renderer)
+    val photoImport = PhotoImport(context.contentResolver, draft, intake)
     val scans = ScanStore(scansDir(context))
     val saveScan = SaveScan(draft, renderer, scans, File(context.noBackupFilesDir, "save"))
 
