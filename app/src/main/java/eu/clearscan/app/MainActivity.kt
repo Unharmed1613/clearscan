@@ -27,11 +27,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -55,17 +58,31 @@ import eu.clearscan.app.ui.scans.ScansRoute
 import eu.clearscan.app.ui.scans.ScansViewModel
 import eu.clearscan.app.ui.theme.ClearscanTheme
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    /** Not answered yet, the oldest first. */
+    private val requests = mutableStateListOf<Request>()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Some launchers and the Play Store start the app a second time on top of an open scan. Going back to it is enough.
         if (!isTaskRoot && intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_LAUNCHER)) return finish()
         enableEdgeToEdge()
+        // After turning the screen or a restart by Android the intent is still the old one.
+        if (savedInstanceState == null) receive(intent)
         val graph = graph
-        setContent { ClearscanTheme { App(graph, ::showBars) } }
+        setContent { ClearscanTheme { App(graph, requests, ::showBars) } }
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        receive(intent)
+    }
+
+    private fun receive(intent: Intent) { requestOf(intent, "$packageName.files")?.let { requests += it } }
 
     /** The camera is black in either theme and needs light status icons. */
     private fun showBars(onCamera: Boolean) {
@@ -75,7 +92,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun App(graph: Graph, showBars: (onCamera: Boolean) -> Unit) {
+private fun App(graph: Graph, requests: MutableList<Request>, showBars: (onCamera: Boolean) -> Unit) {
     val context = LocalContext.current
     val camera = viewModel { CameraViewModel(graph.draft, graph.detector, graph.intake, graph.settings) }
     val edit = viewModel { EditViewModel(graph.draft, graph.renderer, graph.saveScan) }
@@ -145,6 +162,21 @@ private fun App(graph: Graph, showBars: (onCamera: Boolean) -> Unit) {
     val onCamera = page == null && !listing && !informing && saving == null
     LaunchedEffect(onCamera) { showBars(onCamera) }
     fun toCamera() { listing = false; justSaved = null; editing = null }
+    LaunchedEffect(Unit) {
+        while (true) {
+            when (val request = snapshotFlow { requests.firstOrNull() }.filterNotNull().first()) {
+                is Request.Import -> imports.add(request.photos)
+                // Whatever is under way goes on. The draft stays in any case.
+                Request.Scan -> if (saving == null && progress == null && !waiting && !askAboutDraft && replacing == null) {
+                    informing = false
+                    toCamera()
+                }
+            }
+            // Until the screen knows of the photos, the camera must not start or ask for its permission.
+            repeat(2) { withFrameNanos { } }
+            requests.removeAt(0)
+        }
+    }
     Box(Modifier.fillMaxSize()) {
         if (informing) {
             InfoScreen(ThisApp, onBack = { informing = false })
@@ -171,7 +203,7 @@ private fun App(graph: Graph, showBars: (onCamera: Boolean) -> Unit) {
             fun cancelRetake() { editing = replacing; replacing = null }
             BackHandler(retake != null) { cancelRetake() }
             CameraRoute(
-                camera, pages.size, active = !askAboutDraft && !waiting && progress == null,
+                camera, pages.size, active = !askAboutDraft && requests.isEmpty() && !waiting && progress == null,
                 openPages = { editing = pages.lastOrNull()?.id }, openScans = { listing = true }, openInfo = { informing = true }, importPhotos = ::pickPhotos,
                 retake, ::cancelRetake,
             )
