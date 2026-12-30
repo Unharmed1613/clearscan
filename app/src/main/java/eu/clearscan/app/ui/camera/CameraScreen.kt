@@ -91,6 +91,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.clearscan.app.R
 import eu.clearscan.app.imaging.GrayImage
+import eu.clearscan.app.ui.InfoButton
 import eu.clearscan.app.ui.MainTab
 import eu.clearscan.app.ui.MainTabs
 import eu.clearscan.app.ui.theme.FrameBlue
@@ -111,6 +112,7 @@ fun CameraRoute(
     active: Boolean,
     openPages: () -> Unit,
     openScans: () -> Unit,
+    openInfo: () -> Unit,
     retake: Retake? = null,
     cancelRetake: () -> Unit = {},
 ) {
@@ -147,6 +149,7 @@ fun CameraRoute(
                 }
                 if (pageCount > 0) PagesButton(pageCount, openPages, Modifier.align(Alignment.BottomStart).safeDrawingPadding().padding(24.dp))
             }
+            if (retake == null) InfoButton(openInfo, Color.White, Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(4.dp), enabled = !busy)
         }
         // Leaving would abort the photo being taken.
         if (retake == null) MainTabs(MainTab.CAMERA, enabled = !busy) { openScans() } else RetakeBar(retake.number, !busy, cancelRetake)
@@ -255,7 +258,8 @@ private fun LiveCamera(model: CameraViewModel, pageCount: Int, openPages: () -> 
     Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 8.dp)) {
             if (camera?.cameraInfo?.hasFlashUnit() == true) FlashButton(flash, { model.flash.value = it }, Modifier.align(Alignment.CenterStart))
-            AutoButton(auto, model::setAuto, Modifier.align(Alignment.CenterEnd).padding(end = 8.dp))
+            // The info button of CameraRoute sits in the corner, except while a page is taken again.
+            AutoButton(auto, model::setAuto, Modifier.align(Alignment.CenterEnd).padding(end = if (replaceId == null) 48.dp else 8.dp))
         }
         Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) {
             // Preview, analysis and photo share one shape, so the corners fit the picture without conversion.
