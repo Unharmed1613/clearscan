@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import eu.clearscan.app.R
 import eu.clearscan.app.core.viewer.PageSize
 import eu.clearscan.app.scans.ScanStore
+import eu.clearscan.app.scans.keptAt
 import eu.clearscan.app.share.ExportResult
 import eu.clearscan.app.share.PdfExport
 import eu.clearscan.app.share.isNoSpace
@@ -47,6 +48,8 @@ sealed interface ViewerEvent {
 
 /** One of the app's own scans, which can be renamed and deleted. */
 class OwnScan(private val context: Context, private val store: ScanStore, private val id: String) {
+    fun keptAt(): String? = store.find(id)?.keptAt
+
     fun source(): PdfSource? = store.find(id)?.let { StoredPdf(context, store, it) }
     suspend fun rename(name: String): PdfSource? = store.rename(id, name)?.let { StoredPdf(context, store, it) }
     suspend fun delete() = store.delete(id)

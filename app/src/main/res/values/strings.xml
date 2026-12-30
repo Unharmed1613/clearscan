@@ -131,4 +131,31 @@
         <item quantity="one">%d photo could not be opened.</item>
         <item quantity="other">%d photos could not be opened.</item>
     </plurals>
+
+    <!-- Cloud -->
+    <string name="cloud">Cloud</string>
+    <string name="cloud_hint">Uploads each new scan as a PDF to your own account. The files are not encrypted by clearscan, so that other apps can open them.</string>
+    <string name="cloud_none">No service is available yet.</string>
+    <string name="cloud_connect">Connect %1$s</string>
+    <string name="cloud_koofr_access">Koofr can only give access to all your files. clearscan uses only the folder “clearscan”.</string>
+    <string name="cloud_continue">Continue</string>
+    <string name="cloud_connected">Connected: %1$s</string>
+    <string name="cloud_folder">Folder: %1$s</string>
+    <string name="cloud_signed_out">The connection has expired. Sign in again. Waiting scans are uploaded afterwards.</string>
+    <string name="cloud_sign_in_again">Sign in again</string>
+    <string name="cloud_only_wifi">Upload only over Wi-Fi</string>
+    <string name="cloud_disconnect">Disconnect</string>
+    <string name="cloud_disconnect_title">Disconnect %1$s?</string>
+    <string name="cloud_disconnect_text">Your scans are kept on this phone and in the cloud. New scans are no longer uploaded.</string>
+    <string name="cloud_disconnect_confirm">Yes, disconnect</string>
+    <string name="cloud_now_connected">Connected.</string>
+    <string name="cloud_not_connected">Could not connect.</string>
+    <string name="upload_to">Upload to %1$s</string>
+    <string name="upload_again">Try upload again</string>
+    <string name="upload_waiting">Waiting to upload to %1$s</string>
+    <string name="upload_done">In %1$s</string>
+    <string name="upload_full">Not uploaded: %1$s is full</string>
+    <string name="upload_failed">Upload to %1$s failed</string>
+    <string name="upload_signed_out">Not uploaded yet: sign in to %1$s again</string>
+    <string name="delete_scan_cloud">The file in %1$s is kept.</string>
 </resources>

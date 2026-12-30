@@ -43,6 +43,7 @@ val ThisApp = InfoApp(
                 "ViewPager, Window",
             Apache2,
         ),
+        InfoLibrary("Google Play services", InfoLicense("Android Software Development Kit License", null)),
         InfoLibrary("Kotlin Standard Library", Apache2),
         InfoLibrary("kotlinx.atomicfu, kotlinx.coroutines, kotlinx.serialization", Apache2),
         InfoLibrary("JetBrains Annotations", Apache2),

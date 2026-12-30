@@ -20,9 +20,13 @@ import eu.clearscan.app.R
 import eu.clearscan.app.Settings
 import eu.clearscan.app.appContext
 import eu.clearscan.app.asset
+import eu.clearscan.app.cloud.CloudLink
+import eu.clearscan.app.cloud.CloudService
 import eu.clearscan.app.freshDir
 import eu.clearscan.app.scans.Scan
 import eu.clearscan.app.scans.ScanStore
+import eu.clearscan.app.scans.Upload
+import eu.clearscan.app.scans.UploadState
 import eu.clearscan.app.ui.scans.ScansActions
 import eu.clearscan.app.ui.scans.ScansScreen
 import eu.clearscan.app.viewer.StoredPdf
@@ -41,9 +45,10 @@ class ScansScreenTest {
     private var shown by mutableStateOf(listOf(scan))
     private var justSaved by mutableStateOf<String?>(null)
     private var hint by mutableStateOf(false)
+    private var link by mutableStateOf<CloudLink?>(null)
 
     private fun screen(actions: ScansActions = ScansActions()) =
-        rule.setContent { ScansScreen(shown, justSaved, hint, { null }, actions) }
+        rule.setContent { ScansScreen(shown, justSaved, hint, { null }, actions, link) }
 
     private fun text(id: Int, vararg args: Any) = appContext.getString(id, *args)
     private fun menuEntry(name: String, label: Int) {
@@ -60,6 +65,51 @@ class ScansScreenTest {
         rule.onNodeWithText(text(R.string.share)).performClick()
         rule.onNodeWithText(text(R.string.export)).performClick()
         rule.runOnIdle { assertEquals(listOf("share a", "export a"), calls) }
+    }
+
+    private fun uploaded(state: UploadState, linkId: String = "now") = scan.copy(upload = Upload(state, linkId, CloudService.KOOFR))
+
+    @Test fun eachUploadStateHasItsLine() {
+        link = CloudLink(CloudService.KOOFR, "now")
+        screen()
+        for ((state, line) in listOf(
+            UploadState.WAITING to R.string.upload_waiting, UploadState.DONE to R.string.upload_done,
+            UploadState.FULL to R.string.upload_full, UploadState.FAILED to R.string.upload_failed,
+        )) {
+            rule.runOnIdle { shown = listOf(uploaded(state)) }
+            rule.onNodeWithText(text(line, "Koofr")).assertIsDisplayed()
+        }
+        rule.runOnIdle { shown = listOf(uploaded(UploadState.WAITING)); link = link!!.copy(signInAgain = true) }
+        rule.onNodeWithText(text(R.string.upload_signed_out, "Koofr")).assertIsDisplayed()
+        // Meant for a connection that has been cut: nobody uploads it any more.
+        rule.runOnIdle { shown = listOf(uploaded(UploadState.WAITING, "before")) }
+        rule.onNodeWithText(text(R.string.upload_signed_out, "Koofr")).assertDoesNotExist()
+        rule.onNodeWithText(text(R.string.upload_waiting, "Koofr")).assertDoesNotExist()
+    }
+
+    @Test fun olderScansAreUploadedByHand() {
+        val calls = mutableListOf<Scan>()
+        shown = listOf(scan)
+        screen(ScansActions(upload = { calls += it }))
+        rule.onNodeWithContentDescription(text(R.string.more_for, "Rechnung")).performClick()
+        rule.onNodeWithText(text(R.string.upload_to, "Koofr")).assertDoesNotExist()
+        rule.runOnIdle { link = CloudLink(CloudService.KOOFR, "now") }
+        rule.onNodeWithText(text(R.string.upload_to, "Koofr")).performClick()
+        rule.runOnIdle { assertEquals(listOf(scan), calls); shown = listOf(uploaded(UploadState.FAILED)) }
+        menuEntry("Rechnung", R.string.upload_again)
+        rule.runOnIdle { assertEquals(2, calls.size); shown = listOf(uploaded(UploadState.DONE)) }
+        rule.onNodeWithContentDescription(text(R.string.more_for, "Rechnung")).performClick()
+        rule.onNodeWithText(text(R.string.upload_again)).assertDoesNotExist(); rule.onNodeWithText(text(R.string.upload_to, "Koofr")).assertDoesNotExist()
+    }
+
+    @Test fun deletingSaysWhatStaysInTheCloud() {
+        shown = listOf(uploaded(UploadState.DONE), other)
+        screen()
+        menuEntry("Vertrag", R.string.delete)
+        rule.onNodeWithText(text(R.string.delete_scan_text)).assertIsDisplayed()
+        rule.onNodeWithText(text(R.string.cancel)).performClick()
+        menuEntry("Rechnung", R.string.delete)
+        rule.onNodeWithText(text(R.string.delete_scan_text) + " " + text(R.string.delete_scan_cloud, "Koofr")).assertIsDisplayed()
     }
 
     @Test fun tappingOpensTheScan() {

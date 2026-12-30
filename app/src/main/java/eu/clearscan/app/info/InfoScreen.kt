@@ -247,7 +247,7 @@ private fun PageRow(label: String, @DrawableRes icon: Int, onClick: () -> Unit) 
     }
 }
 
-/** The browser opens the page, so the app needs no internet permission. Without a browser nothing happens. */
+/** The browser opens the page, so the app itself loads nothing. Without a browser nothing happens. */
 @Composable
 private fun rememberOpen(url: String): () -> Unit {
     val handler = LocalUriHandler.current

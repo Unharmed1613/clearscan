@@ -38,6 +38,8 @@ class EditViewModel(
     private val draft: DraftStore,
     private val renderer: PageRenderer,
     private val saveScan: SaveScan,
+    /** Has the scan with this id uploaded. */
+    private val upload: suspend (scanId: String) -> Unit = {},
 ) : ViewModel() {
     private val _saving = MutableStateFlow<Pair<Int, Int>?>(null)
 
@@ -132,11 +134,13 @@ class EditViewModel(
         }
     }
 
-    fun save(name: String) {
+    fun save(name: String, toCloud: Boolean = false) {
         if (!_saving.compareAndSet(null, 0 to draft.pages.value.size)) return
         viewModelScope.launch {
             try {
                 val result = saveScan(name) { done, total -> _saving.value = done to total }
+                // The scan is saved in any case. If this fails, the list offers the upload.
+                if (toCloud && result is SaveResult.Done) try { upload(result.scan.id) } catch (_: IOException) { }
                 _finished.send(
                     when (result) {
                         is SaveResult.Done -> Message(R.string.saved, result.scan.id)

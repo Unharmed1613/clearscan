@@ -43,6 +43,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import eu.clearscan.app.cloud.CloudMessage
 import eu.clearscan.app.info.InfoScreen
 import eu.clearscan.app.info.ThisApp
 import eu.clearscan.app.ui.MainTab
@@ -50,6 +51,8 @@ import eu.clearscan.app.ui.MainTabs
 import eu.clearscan.app.ui.camera.CameraRoute
 import eu.clearscan.app.ui.camera.CameraViewModel
 import eu.clearscan.app.ui.camera.Retake
+import eu.clearscan.app.ui.cloud.CloudRoute
+import eu.clearscan.app.ui.cloud.CloudViewModel
 import eu.clearscan.app.ui.edit.EditRoute
 import eu.clearscan.app.ui.edit.EditViewModel
 import eu.clearscan.app.ui.photos.ImportDialog
@@ -95,8 +98,10 @@ class MainActivity : ComponentActivity() {
 private fun App(graph: Graph, requests: MutableList<Request>, showBars: (onCamera: Boolean) -> Unit) {
     val context = LocalContext.current
     val camera = viewModel { CameraViewModel(graph.draft, graph.detector, graph.intake, graph.settings) }
-    val edit = viewModel { EditViewModel(graph.draft, graph.renderer, graph.saveScan) }
-    val scans = viewModel { ScansViewModel(context.applicationContext, graph.scans, graph.settings) }
+    val edit = viewModel { EditViewModel(graph.draft, graph.renderer, graph.saveScan, graph.cloud::queue) }
+    val scans = viewModel { ScansViewModel(context.applicationContext, graph.scans, graph.settings, graph.cloud) }
+    val cloud = viewModel { CloudViewModel(graph.cloud, graph.google) }
+    val link by graph.cloud.link.collectAsStateWithLifecycle()
     val imports = viewModel { ImportViewModel(graph.photoImport, edit.saving, release = { photos ->
         val app = context.applicationContext
         photos.forEach { runCatching { app.revokeUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION) } }
@@ -111,10 +116,12 @@ private fun App(graph: Graph, requests: MutableList<Request>, showBars: (onCamer
     var listing by rememberSaveable { mutableStateOf(false) }
     // The info page, on top of camera or list.
     var informing by rememberSaveable { mutableStateOf(false) }
+    // The page for the cloud service, on top of the list.
+    var clouding by rememberSaveable { mutableStateOf(false) }
     // The scan that offers sharing directly, until the user leaves the list.
     var justSaved by rememberSaveable { mutableStateOf<String?>(null) }
     // If the system restored the page the user was on, there is nothing to ask.
-    var askAboutDraft by remember { mutableStateOf(graph.draftFromLastRun && editing == null && replacing == null && !informing && pages.isNotEmpty()) }
+    var askAboutDraft by remember { mutableStateOf(graph.draftFromLastRun && editing == null && replacing == null && !informing && !clouding && pages.isNotEmpty()) }
     LaunchedEffect(Unit) { if (!askAboutDraft) graph.draftFromLastRun = false }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -142,6 +149,7 @@ private fun App(graph: Graph, requests: MutableList<Request>, showBars: (onCamer
                 replacing = null
                 listing = false
                 informing = false
+                clouding = false
                 justSaved = null
             }
             val problem = when {
@@ -166,10 +174,17 @@ private fun App(graph: Graph, requests: MutableList<Request>, showBars: (onCamer
         scope.launch { snackbar.showSnackbar(context.getString(R.string.no_photo_app)) }
         Unit
     }
+    LaunchedEffect(Unit) {
+        graph.cloud.message.filterNotNull().collect {
+            graph.cloud.messageShown()
+            val text = when (it) { CloudMessage.CONNECTED -> R.string.cloud_now_connected; CloudMessage.NOT_CONNECTED -> R.string.cloud_not_connected }
+            scope.launch { snackbar.showSnackbar(context.getString(text)) }
+        }
+    }
     LaunchedEffect(Unit) { scans.messages.collectLatest { snackbar.showSnackbar(context.getString(it)) } }
 
     val page = pages.find { it.id == editing }
-    val onCamera = page == null && !listing && !informing && saving == null
+    val onCamera = page == null && !listing && !informing && !clouding && saving == null
     LaunchedEffect(onCamera) { showBars(onCamera) }
     fun toCamera() { listing = false; justSaved = null; editing = null }
     LaunchedEffect(Unit) {
@@ -179,7 +194,13 @@ private fun App(graph: Graph, requests: MutableList<Request>, showBars: (onCamer
                 // Whatever is under way goes on. The draft stays in any case.
                 Request.Scan -> if (saving == null && progress == null && !waiting && !askAboutDraft && replacing == null) {
                     informing = false
+                    clouding = false
                     toCamera()
+                }
+                Request.Cloud -> if (saving == null && replacing == null) {
+                    informing = false
+                    listing = true
+                    clouding = true
                 }
             }
             // Until the screen knows of the photos, the camera must not start or ask for its permission.
@@ -190,18 +211,21 @@ private fun App(graph: Graph, requests: MutableList<Request>, showBars: (onCamer
     Box(Modifier.fillMaxSize()) {
         if (informing) {
             InfoScreen(ThisApp, onBack = { informing = false })
+        } else if (clouding) {
+            CloudRoute(cloud) { clouding = false }
         } else if (page != null) {
             BackHandler { if (saving == null) toCamera() }
             EditRoute(
                 edit, pages, page.id, open = { editing = it }, toCamera = ::toCamera,
                 retake = { camera.allowSameSheet(); replacing = it.id; editing = null; listing = false },
                 deleted = camera::allowSameSheet,
+                cloud = link?.service,
             )
         } else if (listing) {
             BackHandler { toCamera() }
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f)) {
-                    ScansRoute(scans, justSaved, ::toCamera, openInfo = { informing = true }, tell = { scope.launch { snackbar.showSnackbar(context.getString(it)) } })
+                    ScansRoute(scans, justSaved, ::toCamera, openInfo = { informing = true }, openCloud = { clouding = true }, tell = { scope.launch { snackbar.showSnackbar(context.getString(it)) } })
                 }
                 MainTabs(MainTab.SCANS) { toCamera() }
             }

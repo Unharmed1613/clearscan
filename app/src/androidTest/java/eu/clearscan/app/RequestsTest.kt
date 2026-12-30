@@ -41,5 +41,7 @@ class RequestsTest {
         assertNull(requestOf(importIntent(appContext, listOf(a)).addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY), own))
     }
 
+    @Test fun signInLeadsToTheCloudPage() = assertEquals(Request.Cloud, requestOf(cloudIntent(appContext), own))
+
     @Test fun ordinaryStartIsNoRequest() = assertNull(requestOf(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), own))
 }

@@ -80,7 +80,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.clearscan.app.R
+import eu.clearscan.app.cloud.CloudLink
 import eu.clearscan.app.scans.Scan
+import eu.clearscan.app.scans.Upload
+import eu.clearscan.app.scans.UploadState
+import eu.clearscan.app.scans.keptAt
 import eu.clearscan.app.share.PDF_TYPE
 import eu.clearscan.app.share.shareIntent
 import eu.clearscan.app.ui.InfoButton
@@ -96,19 +100,22 @@ class ScansActions(
     val export: (Scan) -> Unit = {},
     val rename: (Scan, String) -> Unit = { _, _ -> },
     val delete: (Scan) -> Unit = {},
+    val upload: (Scan) -> Unit = {},
     val scan: () -> Unit = {},
     val hintSeen: () -> Unit = {},
     val defaultApp: () -> Unit = {},
     val info: () -> Unit = {},
+    val cloud: () -> Unit = {},
 )
 
 /** [tell] shows a string resource to the user. */
 @Composable
-fun ScansRoute(model: ScansViewModel, justSaved: String?, toCamera: () -> Unit, openInfo: () -> Unit, tell: (Int) -> Unit) {
+fun ScansRoute(model: ScansViewModel, justSaved: String?, toCamera: () -> Unit, openInfo: () -> Unit, openCloud: () -> Unit, tell: (Int) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val scans by model.scans.collectAsStateWithLifecycle()
     val loaded by model.loaded.collectAsStateWithLifecycle()
+    val link by model.link.collectAsStateWithLifecycle()
     val hint by model.hint.collectAsStateWithLifecycle()
     // Survives the file dialog even if Android removes the app in the meantime.
     var exporting by rememberSaveable { mutableStateOf<String?>(null) }
@@ -126,7 +133,7 @@ fun ScansRoute(model: ScansViewModel, justSaved: String?, toCamera: () -> Unit, 
         onPauseOrDispose { }
     }
     if (loaded) ScansScreen(
-        scans, justSaved, hint, model::thumbnail,
+        scans, justSaved, hint && link == null, model::thumbnail,
         ScansActions(
             open = { context.startActivity(viewScan(context, it.id)) },
             share = { scope.launch { context.startActivity(Intent.createChooser(shareIntent(model.address(it)), null)) } },
@@ -136,11 +143,14 @@ fun ScansRoute(model: ScansViewModel, justSaved: String?, toCamera: () -> Unit, 
             },
             rename = model::rename,
             delete = model::delete,
+            upload = model::upload,
             scan = toCamera,
             hintSeen = model::hintSeen,
             defaultApp = { helping = true },
             info = openInfo,
+            cloud = openCloud,
         ),
+        link,
     )
     if (helping) DefaultAppHelp(
         defaultApp,
@@ -150,7 +160,7 @@ fun ScansRoute(model: ScansViewModel, justSaved: String?, toCamera: () -> Unit, 
 
 /** The scan with the id [justSaved] offers what most people want to do next. */
 @Composable
-fun ScansScreen(scans: List<Scan>, justSaved: String?, showHint: Boolean, thumbnail: suspend (Scan) -> ImageBitmap?, actions: ScansActions) {
+fun ScansScreen(scans: List<Scan>, justSaved: String?, showHint: Boolean, thumbnail: suspend (Scan) -> ImageBitmap?, actions: ScansActions, link: CloudLink? = null) {
     var renaming by remember { mutableStateOf<Scan?>(null) }
     var deleting by remember { mutableStateOf<Scan?>(null) }
     Column(
@@ -163,7 +173,10 @@ fun ScansScreen(scans: List<Scan>, justSaved: String?, showHint: Boolean, thumbn
                 color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge,
             )
             InfoButton(actions.info, MaterialTheme.colorScheme.onSurfaceVariant)
-            Menu(stringResource(R.string.more)) { close -> Entry(R.string.default_app) { close(); actions.defaultApp() } }
+            Menu(stringResource(R.string.more)) { close ->
+                Entry(R.string.cloud) { close(); actions.cloud() }
+                Entry(R.string.default_app) { close(); actions.defaultApp() }
+            }
         }
         if (scans.isEmpty()) Empty(actions.scan) else {
             val list = rememberLazyListState()
@@ -173,7 +186,7 @@ fun ScansScreen(scans: List<Scan>, justSaved: String?, showHint: Boolean, thumbn
                 if (showHint) item("hint") { Hint(actions.hintSeen) }
                 items(scans, key = { it.id }) { scan ->
                     SwipeToDelete({ deleting = scan }) {
-                        Row(scan, scan.id == justSaved, thumbnail, actions, { renaming = scan }, { deleting = scan })
+                        Row(scan, scan.id == justSaved, thumbnail, actions, link, { renaming = scan }, { deleting = scan })
                     }
                 }
             }
@@ -182,14 +195,15 @@ fun ScansScreen(scans: List<Scan>, justSaved: String?, showHint: Boolean, thumbn
     renaming?.let { scan ->
         NameDialog(R.string.rename_title, R.string.rename, scan.name, { actions.rename(scan, it); renaming = null }) { renaming = null }
     }
-    deleting?.let { scan -> DeleteDialog(scan.name, { actions.delete(scan); deleting = null }) { deleting = null } }
+    deleting?.let { scan -> DeleteDialog(scan.name, scan.keptAt, { actions.delete(scan); deleting = null }) { deleting = null } }
 }
 
+/** [keptAt] is the cloud service that keeps its copy. */
 @Composable
-fun DeleteDialog(name: String, onDelete: () -> Unit, onDismiss: () -> Unit) = AlertDialog(
+fun DeleteDialog(name: String, keptAt: String?, onDelete: () -> Unit, onDismiss: () -> Unit) = AlertDialog(
     onDismissRequest = onDismiss,
     title = { Text(stringResource(R.string.delete_scan_title, name)) },
-    text = { Text(stringResource(R.string.delete_scan_text)) },
+    text = { Text(stringResource(R.string.delete_scan_text) + keptAt?.let { " " + stringResource(R.string.delete_scan_cloud, it) }.orEmpty()) },
     confirmButton = { TextButton(onDelete) { Text(stringResource(R.string.delete)) } },
     dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
 )
@@ -225,7 +239,7 @@ private fun SwipeToDelete(ask: () -> Unit, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Row(scan: Scan, fresh: Boolean, thumbnail: suspend (Scan) -> ImageBitmap?, actions: ScansActions, rename: () -> Unit, delete: () -> Unit) {
+private fun Row(scan: Scan, fresh: Boolean, thumbnail: suspend (Scan) -> ImageBitmap?, actions: ScansActions, link: CloudLink?, rename: () -> Unit, delete: () -> Unit) {
     val image by produceState<ImageBitmap?>(null, scan.id) { value = thumbnail(scan) }
     Column(Modifier.fillMaxWidth().clickable { actions.open(scan) }.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -236,6 +250,9 @@ private fun Row(scan: Scan, fresh: Boolean, thumbnail: suspend (Scan) -> ImageBi
             Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
                 Text(scan.name, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
                 Text(details(scan), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                uploadLine(scan.upload, link)?.let { (text, problem) ->
+                    Text(text, color = if (problem) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                }
             }
             Menu(stringResource(R.string.more_for, scan.name)) { close ->
                 // Right after saving the two buttons below say the same.
@@ -243,6 +260,9 @@ private fun Row(scan: Scan, fresh: Boolean, thumbnail: suspend (Scan) -> ImageBi
                     Entry(R.string.share) { close(); actions.share(scan) }
                     Entry(R.string.export) { close(); actions.export(scan) }
                 }
+                val upload = scan.upload?.takeIf { it.linkId == link?.id }
+                if (link != null && upload == null) Entry(stringResource(R.string.upload_to, link.service.title)) { close(); actions.upload(scan) }
+                if (upload?.state == UploadState.FULL || upload?.state == UploadState.FAILED) Entry(R.string.upload_again) { close(); actions.upload(scan) }
                 Entry(R.string.rename) { close(); rename() }
                 Entry(R.string.delete) { close(); delete() }
             }
@@ -252,6 +272,19 @@ private fun Row(scan: Scan, fresh: Boolean, thumbnail: suspend (Scan) -> ImageBi
             FilledTonalButton({ actions.export(scan) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.export)) }
         }
     }
+}
+
+/** The text, and whether it is a problem. A copy in the cloud stays true after disconnecting, the rest concerns only the connection it was meant for. */
+@Composable
+private fun uploadLine(upload: Upload?, link: CloudLink?): Pair<String, Boolean>? {
+    if (upload == null || upload.state != UploadState.DONE && upload.linkId != link?.id) return null
+    val text = when (upload.state) {
+        UploadState.WAITING -> if (link?.signInAgain == true) R.string.upload_signed_out else R.string.upload_waiting
+        UploadState.DONE -> R.string.upload_done
+        UploadState.FULL -> R.string.upload_full
+        UploadState.FAILED -> R.string.upload_failed
+    }
+    return stringResource(text, upload.service.title) to (text != R.string.upload_waiting && text != R.string.upload_done)
 }
 
 @Composable
@@ -270,7 +303,10 @@ private fun Menu(label: String, entries: @Composable (close: () -> Unit) -> Unit
 }
 
 @Composable
-private fun Entry(label: Int, onClick: () -> Unit) = DropdownMenuItem({ Text(stringResource(label)) }, onClick)
+private fun Entry(label: Int, onClick: () -> Unit) = Entry(stringResource(label), onClick)
+
+@Composable
+private fun Entry(label: String, onClick: () -> Unit) = DropdownMenuItem({ Text(label) }, onClick)
 
 @Composable
 private fun Hint(seen: () -> Unit) = Surface(

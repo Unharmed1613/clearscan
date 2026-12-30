@@ -131,7 +131,7 @@ open class ViewerActivity : ComponentActivity() {
             renaming = false
             model.rename(it)
         }) { renaming = false }
-        if (deleting) DeleteDialog(name, {
+        if (deleting) DeleteDialog(name, remember { model.own?.keptAt() }, {
             deleting = false
             model.delete()
         }) { deleting = false }

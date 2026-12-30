@@ -37,7 +37,8 @@ class EditViewModelTest {
     private val root = freshDir("edit-test-${System.nanoTime()}")
     private val draft = DraftStore(root)
     private val scans = ScanStore(File(root, "scans"))
-    private val model = EditViewModel(draft, PageRenderer(), SaveScan(draft, PageRenderer(), scans, File(root, "work")))
+    private val queued = mutableListOf<String>()
+    private val model = EditViewModel(draft, PageRenderer(), SaveScan(draft, PageRenderer(), scans, File(root, "work")), { queued += it })
     private val page = DraftPage("a", "a.jpg", 300, 400, Quad.FULL)
 
     @After fun clean() { root.deleteRecursively() }
@@ -183,6 +184,14 @@ class EditViewModelTest {
         val message = withTimeout(20_000) { model.finished.first() }
         assertEquals(Message(R.string.saved, scans.scans.value.single().id), message)
         assertEquals("Brief", scans.scans.value.single().name)
+        assertTrue(queued.isEmpty())
+    }
+
+    @Test fun savedScanGoesToTheCloud() = runBlocking {
+        draft.photoFile(page).outputStream().use { Bitmap.createBitmap(300, 400, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.JPEG, 90, it) }
+        draft.add(page)
+        withContext(Dispatchers.Main) { model.save("Brief", toCloud = true) }
+        assertEquals(listOf(withTimeout(20_000) { model.finished.first() }.scanId), queued)
     }
 
     @Test fun failedSaveNamesNoScan() = runBlocking {

@@ -9,6 +9,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import eu.clearscan.app.R
 import eu.clearscan.app.Settings
+import eu.clearscan.app.cloud.CloudLink
+import eu.clearscan.app.cloud.CloudUpload
 import eu.clearscan.app.scans.Scan
 import eu.clearscan.app.scans.ScanStore
 import eu.clearscan.app.share.ExportResult
@@ -24,8 +26,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
-class ScansViewModel(private val app: Context, private val store: ScanStore, private val settings: Settings) : ViewModel() {
+class ScansViewModel(private val app: Context, private val store: ScanStore, private val settings: Settings, private val cloud: CloudUpload) : ViewModel() {
     val scans: StateFlow<List<Scan>> = store.scans
+    val link: StateFlow<CloudLink?> = cloud.link
     private val _loaded = MutableStateFlow(false)
 
     /** Until the list has been read, "no scans" would be a guess. */
@@ -48,6 +51,8 @@ class ScansViewModel(private val app: Context, private val store: ScanStore, pri
     fun rename(scan: Scan, name: String) = edit { store.rename(scan.id, name) }
 
     fun delete(scan: Scan) = edit { store.delete(scan.id) }
+
+    fun upload(scan: Scan) = edit { cloud.queue(scan.id) }
 
     fun hintSeen() {
         settings.localHintSeen = true

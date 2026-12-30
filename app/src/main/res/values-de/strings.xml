@@ -128,4 +128,31 @@
         <item quantity="one">%d Foto ließ sich nicht öffnen.</item>
         <item quantity="other">%d Fotos ließen sich nicht öffnen.</item>
     </plurals>
+
+    <!-- Cloud -->
+    <string name="cloud">Cloud</string>
+    <string name="cloud_hint">Lädt jeden neuen Scan als PDF in dein eigenes Konto hoch. Die Dateien sind nicht von clearscan verschlüsselt, damit andere Apps sie öffnen können.</string>
+    <string name="cloud_none">Noch ist kein Dienst verfügbar.</string>
+    <string name="cloud_connect">Mit %1$s verbinden</string>
+    <string name="cloud_koofr_access">Koofr kann nur den Zugriff auf alle deine Dateien erlauben. clearscan nutzt nur den Ordner „clearscan“.</string>
+    <string name="cloud_continue">Weiter</string>
+    <string name="cloud_connected">Verbunden: %1$s</string>
+    <string name="cloud_folder">Ordner: %1$s</string>
+    <string name="cloud_signed_out">Die Verbindung ist abgelaufen. Melde dich neu an. Wartende Scans werden danach hochgeladen.</string>
+    <string name="cloud_sign_in_again">Neu anmelden</string>
+    <string name="cloud_only_wifi">Nur im WLAN hochladen</string>
+    <string name="cloud_disconnect">Verbindung trennen</string>
+    <string name="cloud_disconnect_title">Verbindung zu %1$s trennen?</string>
+    <string name="cloud_disconnect_text">Deine Scans bleiben auf dem Handy und in der Cloud erhalten. Neue Scans werden nicht mehr hochgeladen.</string>
+    <string name="cloud_disconnect_confirm">Ja, trennen</string>
+    <string name="cloud_now_connected">Verbunden.</string>
+    <string name="cloud_not_connected">Verbinden hat nicht geklappt.</string>
+    <string name="upload_to">Zu %1$s hochladen</string>
+    <string name="upload_again">Erneut hochladen</string>
+    <string name="upload_waiting">Wartet auf Upload zu %1$s</string>
+    <string name="upload_done">In %1$s</string>
+    <string name="upload_full">Nicht hochgeladen: %1$s ist voll</string>
+    <string name="upload_failed">Upload zu %1$s fehlgeschlagen</string>
+    <string name="upload_signed_out">Noch nicht hochgeladen: Melde dich neu bei %1$s an</string>
+    <string name="delete_scan_cloud">Die Datei in %1$s bleibt erhalten.</string>
 </resources>

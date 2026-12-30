@@ -54,6 +54,7 @@ import eu.clearscan.app.core.geometry.Quad
 import eu.clearscan.app.core.name.defaultName
 import eu.clearscan.app.draft.DraftPage
 import eu.clearscan.app.draft.PageFilter
+import eu.clearscan.app.cloud.CloudService
 import eu.clearscan.app.ui.save.SaveDialog
 import java.time.LocalDate
 
@@ -82,6 +83,7 @@ fun EditRoute(
     toCamera: () -> Unit,
     retake: (DraftPage) -> Unit,
     deleted: () -> Unit,
+    cloud: CloudService?,
 ) {
     val saving by model.saving.collectAsStateWithLifecycle()
     val undoable by model.undoable.collectAsStateWithLifecycle(emptySet())
@@ -112,7 +114,7 @@ fun EditRoute(
         canUndo = pageId in undoable,
         preview = model::preview,
     )
-    if (naming) SaveDialog(defaultName(LocalDate.now(), stringResource(R.string.letter)), { model.save(it); naming = false }) { naming = false }
+    if (naming) SaveDialog(defaultName(LocalDate.now(), stringResource(R.string.letter)), cloud, { name, upload -> model.save(name, upload); naming = false }) { naming = false }
 }
 
 @Composable

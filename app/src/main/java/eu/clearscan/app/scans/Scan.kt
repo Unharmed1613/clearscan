@@ -12,3 +12,6 @@ enum class UploadState { WAITING, DONE, FULL, FAILED }
 /** What became of the upload to [service]. [linkId] is the connection it is meant for. */
 @Serializable
 data class Upload(val state: UploadState, val linkId: String, val service: CloudService)
+
+/** The cloud service that has a copy, null if there is none. */
+val Scan.keptAt: String? get() = upload?.takeIf { it.state == UploadState.DONE }?.service?.title
