@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -32,11 +33,14 @@ import org.junit.Test
 import java.io.File
 
 class EditViewModelTest {
-    private val root = freshDir("edit-test")
+    // One per test: the model of the test before may still be writing.
+    private val root = freshDir("edit-test-${System.nanoTime()}")
     private val draft = DraftStore(root)
     private val scans = ScanStore(File(root, "scans"))
     private val model = EditViewModel(draft, PageRenderer(), SaveScan(draft, PageRenderer(), scans, File(root, "work")))
     private val page = DraftPage("a", "a.jpg", 300, 400, Quad.FULL)
+
+    @After fun clean() { root.deleteRecursively() }
 
     @Test fun quickEditsOnTheSameSnapshotAllCount() = runBlocking {
         draft.add(page)
