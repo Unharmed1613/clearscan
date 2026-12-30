@@ -7,10 +7,14 @@ import android.provider.Settings
 import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +23,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -54,6 +59,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -61,6 +67,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -68,6 +75,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -79,6 +87,8 @@ import eu.clearscan.app.ui.InfoButton
 import eu.clearscan.app.ui.save.NameDialog
 import eu.clearscan.app.viewer.viewScan
 import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 class ScansActions(
     val open: (Scan) -> Unit = {},
@@ -162,7 +172,9 @@ fun ScansScreen(scans: List<Scan>, justSaved: String?, showHint: Boolean, thumbn
             LazyColumn(Modifier.fillMaxSize(), list, PaddingValues(bottom = 16.dp)) {
                 if (showHint) item("hint") { Hint(actions.hintSeen) }
                 items(scans, key = { it.id }) { scan ->
-                    Row(scan, scan.id == justSaved, thumbnail, actions, { renaming = scan }, { deleting = scan })
+                    SwipeToDelete({ deleting = scan }) {
+                        Row(scan, scan.id == justSaved, thumbnail, actions, { renaming = scan }, { deleting = scan })
+                    }
                 }
             }
         }
@@ -181,6 +193,36 @@ fun DeleteDialog(name: String, onDelete: () -> Unit, onDismiss: () -> Unit) = Al
     confirmButton = { TextButton(onDelete) { Text(stringResource(R.string.delete)) } },
     dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
 )
+
+/**
+ * A swipe to either side only asks. The row goes back to its place, for the answer may be no.
+ * Not Material's SwipeToDismissBox: it lets a row that is pulled aside slowly slide back without a word.
+ */
+@Composable
+private fun SwipeToDelete(ask: () -> Unit, content: @Composable () -> Unit) {
+    val offset = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    val far = with(LocalDensity.current) { 96.dp.toPx() }
+    val fast = with(LocalDensity.current) { 600.dp.toPx() }
+    Box(
+        Modifier.draggable(
+            rememberDraggableState { by -> scope.launch { offset.snapTo(offset.value + by) } },
+            Orientation.Horizontal,
+            onDragStopped = { speed ->
+                val x = offset.value
+                // A flick counts as well, unless it goes back.
+                if (abs(x) > far || abs(speed) > fast && speed * x > 0) ask()
+                offset.animateTo(0f)
+            },
+        ),
+    ) {
+        if (offset.value != 0f) Box(
+            Modifier.matchParentSize().background(MaterialTheme.colorScheme.errorContainer).padding(horizontal = 24.dp),
+            if (offset.value < 0) AbsoluteAlignment.CenterRight else AbsoluteAlignment.CenterLeft,
+        ) { Icon(painterResource(R.drawable.ic_delete), null, tint = MaterialTheme.colorScheme.onErrorContainer) }
+        Box(Modifier.absoluteOffset { IntOffset(offset.value.roundToInt(), 0) }.background(MaterialTheme.colorScheme.surface)) { content() }
+    }
+}
 
 @Composable
 private fun Row(scan: Scan, fresh: Boolean, thumbnail: suspend (Scan) -> ImageBitmap?, actions: ScansActions, rename: () -> Unit, delete: () -> Unit) {

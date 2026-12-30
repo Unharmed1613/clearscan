@@ -181,17 +181,11 @@ fun EditScreen(
                     itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
                     FormatChoice(page.format) { actions.setFormat(page, it) }
-                    TextButton({ actions.rotate(page) }, Modifier.heightIn(min = 48.dp)) {
-                        Icon(painterResource(R.drawable.ic_rotate), null, Modifier.size(20.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.rotate))
-                    }
-                    val chosen = stringResource(page.filter.label)
-                    val description = stringResource(R.string.filter_is, chosen)
-                    TextButton({ filtering = true }, Modifier.heightIn(min = 48.dp).semantics { contentDescription = description }) {
-                        Icon(painterResource(R.drawable.ic_filter), null, Modifier.size(20.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(chosen)
+                    Row {
+                        Tool(R.drawable.ic_rotate, R.string.rotate, true) { actions.rotate(page) }
+                        IconButton({ filtering = true }) {
+                            Icon(painterResource(page.filter.icon), stringResource(R.string.filter_is, stringResource(page.filter.label)))
+                        }
                     }
                 }
             } else {

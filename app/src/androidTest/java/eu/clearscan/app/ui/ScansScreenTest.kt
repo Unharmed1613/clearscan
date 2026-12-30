@@ -4,6 +4,7 @@ import android.provider.OpenableColumns
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -11,6 +12,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.unit.dp
 import eu.clearscan.app.R
 import eu.clearscan.app.Settings
 import eu.clearscan.app.appContext
@@ -72,6 +77,35 @@ class ScansScreenTest {
         rule.runOnIdle { assertTrue(deleted.isEmpty()) }
         rule.onNodeWithText(text(R.string.delete)).performClick()
         rule.runOnIdle { assertEquals(listOf(scan), deleted) }
+    }
+
+    @Test fun swipingEitherWayAsksBeforeDeleting() {
+        val deleted = mutableListOf<Scan>()
+        shown = listOf(scan, other)
+        screen(ScansActions(delete = { deleted += it }))
+        rule.onNodeWithText("Vertrag").performTouchInput { swipeLeft() }
+        rule.onNodeWithText(text(R.string.delete_scan_title, "Vertrag")).assertIsDisplayed()
+        rule.runOnIdle { assertTrue(deleted.isEmpty()) }
+        // The row is back in its place and can be swiped again.
+        rule.onNodeWithText(text(R.string.cancel)).performClick()
+        rule.onNodeWithText("Vertrag").assertIsDisplayed().performTouchInput { swipeRight() }
+        rule.onNodeWithText(text(R.string.delete)).performClick()
+        rule.runOnIdle { assertEquals(listOf(other), deleted) }
+    }
+
+    /** Pulled aside, looked at the bin and let go. */
+    @Test fun aSlowSwipeAsksAsWell() {
+        screen()
+        rule.onNodeWithText("Rechnung").performTouchInput { down(center); repeat(30) { moveBy(Offset(-5.dp.toPx(), 0f), 50) }; advanceEventTime(500); up() }
+        rule.onNodeWithText(text(R.string.delete_scan_title, "Rechnung")).assertIsDisplayed()
+    }
+
+    @Test fun aShortSwipeDoesNothing() {
+        val opened = mutableListOf<Scan>()
+        screen(ScansActions(open = { opened += it }))
+        rule.onNodeWithText("Rechnung").performTouchInput { down(center); repeat(8) { moveBy(Offset(-4.dp.toPx(), 0f), 50) }; advanceEventTime(300); up() }
+        rule.onNodeWithText(text(R.string.delete_scan_title, "Rechnung")).assertDoesNotExist()
+        rule.runOnIdle { assertTrue(opened.isEmpty()) }
     }
 
     @Test fun renameStartsWithTheOldName() {

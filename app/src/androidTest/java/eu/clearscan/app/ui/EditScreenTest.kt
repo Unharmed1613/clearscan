@@ -12,6 +12,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -119,7 +120,7 @@ class EditScreenTest {
         screen(actions = EditActions(addPage = { calls += "add" }, save = { calls += "save" }, rotate = { calls += "rotate ${it.id}" }))
         rule.onNodeWithText(appContext.getString(R.string.page_of, 2, 2)).assertIsDisplayed()
         rule.onNodeWithText(appContext.getString(R.string.add_page)).performClick()
-        rule.onNodeWithText(appContext.getString(R.string.rotate)).performClick()
+        rule.onNodeWithContentDescription(appContext.getString(R.string.rotate)).performClick()
         rule.onNodeWithText(appContext.getString(R.string.save_pdf)).performClick()
         rule.runOnIdle { assertEquals(listOf("add", "rotate b", "save"), calls) }
     }
@@ -148,8 +149,11 @@ class EditScreenTest {
     @Test fun filterButtonNamesTheFilterAndOpensTheSheet() {
         val calls = mutableListOf<PageFilter>()
         screen(actions = EditActions(setFilter = { _, filter -> calls += filter }))
-        rule.onNodeWithText(text(R.string.filter_color)).performClick()
-        rule.onNodeWithText(text(R.string.filter_gray)).performClick()
+        // A symbol, not a word.
+        rule.onNodeWithText(text(R.string.filter_color)).assertDoesNotExist()
+        rule.onNodeWithText(text(R.string.rotate)).assertDoesNotExist()
+        rule.onNodeWithContentDescription(text(R.string.filter_is, text(R.string.filter_color))).performClick()
+        rule.onNodeWithContentDescription(text(R.string.filter_gray)).performClick()
         rule.runOnIdle { assertEquals(listOf(PageFilter.GRAY), calls) }
     }
 
@@ -166,10 +170,19 @@ class EditScreenTest {
     @Test fun sheetShowsTheChosenFilter() {
         var page by mutableStateOf(pages[0].copy(filter = PageFilter.BLACK_WHITE))
         rule.setContent { FilterSheet(page, { image }, 1, { page = page.copy(filter = it) }, {}) { } }
-        rule.onNodeWithText(text(R.string.filter_bw)).assertIsSelected()
-        rule.onNodeWithText(text(R.string.filter_none)).performClick()
-        rule.onNodeWithText(text(R.string.filter_none)).assertIsSelected()
-        rule.onNodeWithText(text(R.string.filter_bw)).assertIsNotSelected()
+        rule.onNodeWithContentDescription(text(R.string.filter_bw)).assertIsSelected()
+        rule.onNodeWithText(text(R.string.filter_bw)).assertIsDisplayed()
+        rule.onNodeWithContentDescription(text(R.string.filter_none)).performClick()
+        rule.onNodeWithContentDescription(text(R.string.filter_none)).assertIsSelected()
+        rule.onNodeWithContentDescription(text(R.string.filter_bw)).assertIsNotSelected()
+        rule.onNodeWithText(text(R.string.filter_none)).assertIsDisplayed()
+    }
+
+    @Test fun filtersAreInOneRow() {
+        rule.setContent { FilterSheet(pages[0], { image }, 2, {}, {}) { } }
+        val tops = listOf(R.string.filter_color, R.string.filter_gray, R.string.filter_bw, R.string.filter_none)
+            .map { rule.onNodeWithContentDescription(text(it)).getUnclippedBoundsInRoot().top }
+        assertEquals(1, tops.distinct().size)
     }
 
     @Test fun pagesAreMovedWithButtons() {
