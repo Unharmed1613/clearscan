@@ -30,10 +30,10 @@ data class CloudConfig(
 
     companion object {
         val REGISTERED = CloudConfig(
-            koofrClientId = "",
-            koofrClientSecret = "",
-            dropboxAppKey = "",
-            googleRegistered = false,
+            koofrClientId = "5P3Y3DRJI7XCZVXDESC7L7VECUUWOVZZ",
+            koofrClientSecret = "CKT4GYXKYDQHQ4DHE2PFD4WMAUHUFSWDKL7W7AEMHYEGCAZPHPQD47WCAZWK6GEL",
+            dropboxAppKey = "ch3bitfg9rm7qhb",
+            googleRegistered = true,
         )
     }
 }
