@@ -26,9 +26,25 @@ class StringsTest {
         return result
     }
 
-    @Test fun stringsMatch() {
+    /** The languages of the app and the plural forms each of them needs. */
+    private val languages = mapOf(
+        "ar" to setOf("zero", "one", "two", "few", "many", "other"), "b+zh+Hans" to setOf("other"), "b+zh+Hant" to setOf("other"),
+        "de" to setOf("one", "other"), "es" to setOf("one", "many", "other"), "fr" to setOf("one", "many", "other"),
+        "hi" to setOf("one", "other"), "in" to setOf("other"), "it" to setOf("one", "many", "other"), "nl" to setOf("one", "other"),
+        "pl" to setOf("one", "few", "many", "other"), "pt-rBR" to setOf("one", "many", "other"), "ru" to setOf("one", "few", "many", "other"),
+        "sl" to setOf("one", "two", "few", "other"), "tr" to setOf("one", "other"), "uk" to setOf("one", "few", "many", "other"),
+    )
+
+    @Test fun everyLanguageIsComplete() {
         val english = read("values")
         assertTrue(english.size > 10)
-        assertEquals(english, read("values-de"))
+        val folders = File("src/main/res").list()!!.filter { it.startsWith("values-") && File("src/main/res/$it/strings.xml").exists() }
+        assertEquals(languages.keys.map { "values-$it" }.toSet(), folders.toSet())
+        for ((language, forms) in languages) {
+            val expected = english.filterKeys { '/' !in it } +
+                english.filterKeys { it.endsWith("/other") }.flatMap { (key, value) -> forms.map { "${key.substringBefore('/')}/$it" to value } }
+            assertEquals(language, expected, read("values-$language"))
+            assertTrue(language, File("src/main/res/values-$language/strings_info_page.xml").exists())
+        }
     }
 }

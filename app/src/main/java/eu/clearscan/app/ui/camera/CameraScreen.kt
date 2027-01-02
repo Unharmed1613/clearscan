@@ -32,7 +32,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -185,7 +187,9 @@ private fun Message(title: String, text: String, button: String, onClick: () -> 
 
 @Composable
 private fun PagesButton(count: Int, onClick: () -> Unit, modifier: Modifier, enabled: Boolean = true) =
-    FilledTonalButton(onClick, modifier, enabled) { Text(pluralStringResource(R.plurals.pages, count, count)) }
+    FilledTonalButton(onClick, modifier, enabled, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
+        Text(pluralStringResource(R.plurals.pages, count, count), textAlign = TextAlign.Center)
+    }
 
 @Composable
 private fun PhotosButton(onClick: () -> Unit, modifier: Modifier, enabled: Boolean = true) = IconButton(
@@ -280,8 +284,10 @@ private fun LiveCamera(model: CameraViewModel, pageCount: Int, openPages: () -> 
                 Message(stringResource(R.string.camera_failed_title), stringResource(R.string.camera_failed_text), stringResource(R.string.try_again)) { attempt++ }
             }
         }
-        Box(Modifier.fillMaxWidth().height(120.dp).padding(horizontal = 24.dp)) {
-            if (pageCount > 0) PagesButton(pageCount, openPages, Modifier.align(Alignment.CenterStart), enabled = !busy)
+        BoxWithConstraints(Modifier.fillMaxWidth().height(120.dp).padding(horizontal = 24.dp)) {
+            // With large text the button wraps instead of running under the shutter.
+            val beside = (maxWidth - 92.dp) / 2 - 8.dp
+            if (pageCount > 0) PagesButton(pageCount, openPages, Modifier.align(Alignment.CenterStart).widthIn(max = beside), enabled = !busy)
             if (progress > 0f && !busy) {
                 CircularProgressIndicator(
                     { progress }, Modifier.align(Alignment.Center).size(92.dp).clearAndSetSemantics { },

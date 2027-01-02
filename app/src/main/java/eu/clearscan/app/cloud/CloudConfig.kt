@@ -30,8 +30,7 @@ data class CloudConfig(
 
     companion object {
         val REGISTERED = CloudConfig(
-            koofrClientId = "5P3Y3DRJI7XCZVXDESC7L7VECUUWOVZZ",
-            koofrClientSecret = "CKT4GYXKYDQHQ4DHE2PFD4WMAUHUFSWDKL7W7AEMHYEGCAZPHPQD47WCAZWK6GEL",
+            // Koofr is left out until it allows accounts other than the developer's (asked on 2026-12-31).
             dropboxAppKey = "ch3bitfg9rm7qhb",
             googleRegistered = true,
         )

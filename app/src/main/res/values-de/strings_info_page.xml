@@ -14,6 +14,7 @@
     <string name="info_page_legal">Rechtliches</string>
     <string name="info_page_privacy">Datenschutz</string>
     <string name="info_page_imprint">Impressum</string>
+    <string name="info_page_terms">Nutzungsbedingungen</string>
     <string name="info_page_license">Lizenz</string>
     <string name="info_page_license_text">Der Quellcode ist einsehbar und darf geprüft werden. Jede andere Nutzung des Codes braucht eine schriftliche Erlaubnis.</string>
     <string name="info_page_source">Quellcode auf GitHub</string>

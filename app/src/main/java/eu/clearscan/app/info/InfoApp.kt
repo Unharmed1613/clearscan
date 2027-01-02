@@ -16,7 +16,9 @@ private val Checker = InfoLicense("MIT (Checker Framework)", R.raw.info_page_che
 val ThisApp = InfoApp(
     name = "clearscan",
     icon = R.drawable.ic_launcher_foreground,
-    websiteLanguages = setOf("en", "de"),
+    websiteLanguages = setOf(
+        "en", "ar", "de", "es", "fr", "hi", "id", "it", "nl", "pl", "pt-br", "ru", "sl", "tr", "uk", "zh-hans", "zh-hant",
+    ),
     // From `gradlew :app:dependencies --configuration releaseRuntimeClasspath`. What OpenCV contains is in its build
     // information ("3rdparty dependencies"), the license texts are from its repository, tag 4.14.0.
     libraries = listOf(

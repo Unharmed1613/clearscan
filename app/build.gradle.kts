@@ -21,8 +21,8 @@ android {
         applicationId = "eu.clearscan.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 3
-        versionName = "0.3"
+        versionCode = 4
+        versionName = "0.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // OpenCV is large; the app bundle splits these per device.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }

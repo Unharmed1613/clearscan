@@ -38,6 +38,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -97,6 +98,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun App(graph: Graph, requests: MutableList<Request>, showBars: (onCamera: Boolean) -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val camera = viewModel { CameraViewModel(graph.draft, graph.detector, graph.intake, graph.settings) }
     val edit = viewModel { EditViewModel(graph.draft, graph.renderer, graph.saveScan, graph.cloud::queue) }
     val scans = viewModel { ScansViewModel(context.applicationContext, graph.scans, graph.settings, graph.cloud) }
@@ -127,7 +129,7 @@ private fun App(graph: Graph, requests: MutableList<Request>, showBars: (onCamer
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) { camera.added.collect { editing = it; replacing = null } }
-    LaunchedEffect(Unit) { camera.problem.collect { snackbar.showSnackbar(context.getString(R.string.photo_failed)) } }
+    LaunchedEffect(Unit) { camera.problem.collect { snackbar.showSnackbar(resources.getString(R.string.photo_failed)) } }
     LaunchedEffect(Unit) {
         edit.finished.collectLatest { message ->
             if (message.scanId != null) {
@@ -135,7 +137,7 @@ private fun App(graph: Graph, requests: MutableList<Request>, showBars: (onCamer
                 editing = null
                 listing = true
             }
-            snackbar.showSnackbar(context.getString(message.text))
+            snackbar.showSnackbar(resources.getString(message.text))
         }
     }
     val waiting by imports.waiting.collectAsStateWithLifecycle()
@@ -153,8 +155,8 @@ private fun App(graph: Graph, requests: MutableList<Request>, showBars: (onCamer
                 justSaved = null
             }
             val problem = when {
-                result.noSpace -> context.getString(R.string.import_no_space)
-                result.unreadable > 0 -> context.resources.getQuantityString(R.plurals.import_unreadable, result.unreadable, result.unreadable)
+                result.noSpace -> resources.getString(R.string.import_no_space)
+                result.unreadable > 0 -> resources.getQuantityString(R.plurals.import_unreadable, result.unreadable, result.unreadable)
                 else -> null
             }
             if (problem != null) scope.launch { snackbar.showSnackbar(problem) }
@@ -171,17 +173,17 @@ private fun App(graph: Graph, requests: MutableList<Request>, showBars: (onCamer
         picker.launch(PickVisualMediaRequest.Builder().setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly).setOrderedSelection(true).build())
     } catch (_: ActivityNotFoundException) {
         picking = false
-        scope.launch { snackbar.showSnackbar(context.getString(R.string.no_photo_app)) }
+        scope.launch { snackbar.showSnackbar(resources.getString(R.string.no_photo_app)) }
         Unit
     }
     LaunchedEffect(Unit) {
         graph.cloud.message.filterNotNull().collect {
             graph.cloud.messageShown()
             val text = when (it) { CloudMessage.CONNECTED -> R.string.cloud_now_connected; CloudMessage.NOT_CONNECTED -> R.string.cloud_not_connected }
-            scope.launch { snackbar.showSnackbar(context.getString(text)) }
+            scope.launch { snackbar.showSnackbar(resources.getString(text)) }
         }
     }
-    LaunchedEffect(Unit) { scans.messages.collectLatest { snackbar.showSnackbar(context.getString(it)) } }
+    LaunchedEffect(Unit) { scans.messages.collectLatest { snackbar.showSnackbar(resources.getString(it)) } }
 
     val page = pages.find { it.id == editing }
     val onCamera = page == null && !listing && !informing && !clouding && saving == null
@@ -225,7 +227,7 @@ private fun App(graph: Graph, requests: MutableList<Request>, showBars: (onCamer
             BackHandler { toCamera() }
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f)) {
-                    ScansRoute(scans, justSaved, ::toCamera, openInfo = { informing = true }, openCloud = { clouding = true }, tell = { scope.launch { snackbar.showSnackbar(context.getString(it)) } })
+                    ScansRoute(scans, justSaved, ::toCamera, openInfo = { informing = true }, openCloud = { clouding = true }, tell = { scope.launch { snackbar.showSnackbar(resources.getString(it)) } })
                 }
                 MainTabs(MainTab.SCANS) { toCamera() }
             }

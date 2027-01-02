@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Word in the suggested file name: "2026-12-19 Letter" -->
+    <string name="letter">信件</string>
+
+    <string name="take_photo">拍照</string>
+    <string name="flash_auto">閃光燈：自動</string>
+    <string name="flash_on">閃光燈：開啟</string>
+    <string name="flash_off">閃光燈：關閉</string>
+    <string name="auto_shutter">自動拍攝</string>
+    <string name="auto">自動</string>
+    <plurals name="pages">
+        <item quantity="other">%d 頁</item>
+    </plurals>
+    <string name="photo_failed">拍照失敗。請再試一次。</string>
+
+    <string name="permission_title">clearscan 需要使用相機</string>
+    <string name="permission_text">沒有相機權限，應用程式就無法拍攝您的信件。相片只會留在這支手機上。</string>
+    <string name="permission_button">允許使用相機</string>
+    <string name="camera_failed_title">無法使用相機</string>
+    <string name="camera_failed_text">可能有其他應用程式正在使用相機。請關閉該應用程式，然後再試一次。</string>
+    <string name="try_again">再試一次</string>
+
+    <string name="back">返回相機</string>
+    <string name="page_of">第 %1$d 頁，共 %2$d 頁</string>
+    <string name="previous_page">上一頁</string>
+    <string name="next_page">下一頁</string>
+    <string name="corners_description">有外框的相片，可拖曳四個角調整</string>
+    <string name="corners_hint">如果外框沒有對準紙張，請拖曳一角或一邊。</string>
+    <string name="no_edge_hint">找不到紙張邊緣。請將四個角拖曳到信件上。</string>
+    <string name="crop_a4">A4</string>
+    <string name="crop_free">自由</string>
+    <string name="a4_hint">拖曳一角可調整大小，在框內拖曳可移動位置。</string>
+    <string name="photo_unreadable">無法開啟這張相片。請刪除此頁並重新拍攝。</string>
+    <string name="rotate">旋轉</string>
+    <string name="undo">復原</string>
+    <string name="add_page">+ 頁面</string>
+    <string name="save_pdf">儲存 PDF</string>
+    <string name="delete_page">刪除頁面</string>
+    <string name="delete_page_question">要刪除此頁嗎？</string>
+    <string name="delete">刪除</string>
+    <string name="cancel">取消</string>
+
+    <string name="saving_page">正在儲存第 %1$d 頁，共 %2$d 頁</string>
+    <string name="saved">已儲存 PDF</string>
+    <string name="no_space">儲存空間不足。請釋出一些空間，然後重新儲存。您的掃描檔還在。</string>
+    <string name="save_failed">無法儲存 PDF。請再試一次。您的掃描檔還在。</string>
+    <string name="storage_failed">無法儲存變更。請釋出一些空間，然後再試一次。</string>
+    <string name="no_picker">這支手機沒有檔案應用程式，因此沒有可儲存的位置。請在系統設定中啟用「檔案」應用程式。</string>
+
+    <string name="resume_title">要繼續上次的掃描嗎？</string>
+    <plurals name="resume_text">
+        <item quantity="other">還有 %d 頁尚未儲存。</item>
+    </plurals>
+    <string name="resume_continue">繼續</string>
+    <string name="resume_discard">捨棄</string>
+
+    <!-- Viewer -->
+    <string name="go_back">返回</string>
+    <string name="more">更多</string>
+    <string name="page_number">%1$d / %2$d</string>
+    <string name="go_to_page">前往頁面</string>
+    <string name="page_range">第 1 至 %1$d 頁</string>
+    <string name="go">前往</string>
+    <string name="share">分享</string>
+    <string name="print">列印</string>
+    <string name="print_protected">Android 無法將密碼傳給印表機。clearscan 不會為這份 PDF 建立未受保護的副本。</string>
+    <string name="export">儲存到手機</string>
+    <string name="rename">重新命名</string>
+    <string name="page_unreadable">無法顯示此頁</string>
+    <string name="open">開啟</string>
+    <string name="open_in_other_app">在其他應用程式中開啟</string>
+    <string name="password">密碼</string>
+    <string name="password_text">這份 PDF 受密碼保護。</string>
+    <string name="password_wrong">密碼不正確。</string>
+    <string name="password_unsupported">這份 PDF 受密碼保護。clearscan 只能在 Android 15 以上版本開啟。</string>
+    <string name="pdf_damaged">這份 PDF 已損毀，無法顯示。</string>
+    <string name="pdf_gone">已無法存取這個檔案。請從原本的應用程式重新開啟。</string>
+    <string name="view_no_space">儲存空間不足，無法開啟這份 PDF。請釋出一些空間，然後再試一次。</string>
+    <string name="exported">已儲存到手機</string>
+    <string name="export_no_space">儲存空間不足。請釋出一些空間，然後再試一次。</string>
+    <string name="export_failed">無法將 PDF 儲存到該位置。請再試一次或選擇其他位置。</string>
+    <string name="share_failed">無法分享 PDF。請釋出一些空間，然後再試一次。</string>
+
+    <!-- Scans -->
+    <string name="save">儲存</string>
+    <string name="name">名稱</string>
+    <string name="tab_scan">掃描</string>
+    <string name="tab_scans">掃描檔</string>
+    <string name="more_for">「%1$s」的更多選項</string>
+    <string name="rename_title">重新命名掃描檔</string>
+    <string name="delete_scan_title">要刪除「%1$s」嗎？</string>
+    <string name="delete_scan_text">這份掃描檔會從這支手機上移除。</string>
+    <string name="local_hint">您的掃描檔只存放在這支手機上。如果解除安裝 clearscan，掃描檔會一併刪除。</string>
+    <string name="understood">知道了</string>
+    <string name="no_scans">您儲存的掃描檔會顯示在這裡。</string>
+    <string name="scan_letter">掃描信件</string>
+    <string name="default_app">用 clearscan 開啟 PDF</string>
+    <string name="scan_gone">這份掃描檔已不存在。</string>
+    <string name="default_steps">在任何應用程式中輕觸 PDF，例如在「檔案」應用程式或郵件中。選擇 clearscan，然後選擇「一律採用」。</string>
+    <string name="default_is_clearscan">PDF 已預設用 clearscan 開啟。有些應用程式仍會自行顯示 PDF，Android 無法控制這一點。</string>
+    <string name="default_other">目前 PDF 由 %1$s 開啟。請先在該應用程式的設定中，透過「預設開啟」取消這項設定。</string>
+    <string name="default_settings">前往設定</string>
+
+    <!-- Filters and order of the pages -->
+    <string name="filter">濾鏡</string>
+    <string name="filter_is">濾鏡：%1$s</string>
+    <string name="filter_color">彩色</string>
+    <string name="filter_gray">灰階</string>
+    <string name="filter_bw">黑白</string>
+    <string name="filter_none">原圖</string>
+    <string name="filter_all">套用到所有頁面</string>
+    <string name="filter_preview">處理後的頁面</string>
+    <string name="page_order">頁面順序</string>
+    <string name="page_title">第 %1$d 頁</string>
+    <string name="move_forward">將第 %1$d 頁往前移</string>
+    <string name="move_back">將第 %1$d 頁往後移</string>
+    <string name="retake">重拍</string>
+    <string name="retake_page">重拍第 %1$d 頁</string>
+
+    <!-- Photos from other apps -->
+    <string name="import_photos">匯入相片</string>
+    <string name="import_progress">第 %1$d 張相片，共 %2$d 張</string>
+    <string name="import_no_space">儲存空間不足，無法匯入所有相片。請釋出一些空間，然後重新匯入缺少的相片。</string>
+    <string name="no_photo_app">這支手機沒有可用來選擇相片的應用程式。</string>
+    <plurals name="import_unreadable">
+        <item quantity="other">有 %d 張相片無法開啟。</item>
+    </plurals>
+
+    <!-- Cloud -->
+    <string name="cloud">雲端</string>
+    <string name="cloud_hint">將每份新掃描檔以 PDF 格式上傳到您自己的帳戶。clearscan 不會加密這些檔案，讓其他應用程式也能開啟。</string>
+    <string name="cloud_none">目前還沒有可用的服務。</string>
+    <string name="cloud_connect">連線到 %1$s</string>
+    <string name="cloud_koofr_access">Koofr 只能授予對您所有檔案的存取權；clearscan 只使用「clearscan」資料夾。</string>
+    <string name="cloud_continue">繼續</string>
+    <string name="cloud_connected">已連線：%1$s</string>
+    <string name="cloud_folder">資料夾：%1$s</string>
+    <string name="cloud_signed_out">連線已過期。請重新登入，之後會上傳等待中的掃描檔。</string>
+    <string name="cloud_sign_in_again">重新登入</string>
+    <string name="cloud_only_wifi">僅透過 Wi-Fi 上傳</string>
+    <string name="cloud_disconnect">中斷連線</string>
+    <string name="cloud_disconnect_title">要中斷與 %1$s 的連線嗎？</string>
+    <string name="cloud_disconnect_text">您的掃描檔會保留在這支手機和雲端。新的掃描檔將不再上傳。</string>
+    <string name="cloud_disconnect_confirm">是，中斷連線</string>
+    <string name="cloud_now_connected">已連線。</string>
+    <string name="cloud_not_connected">無法連線。</string>
+    <string name="upload_to">上傳到 %1$s</string>
+    <string name="upload_again">重新上傳</string>
+    <string name="upload_waiting">等待上傳到 %1$s</string>
+    <string name="upload_done">已存入 %1$s</string>
+    <string name="upload_full">未上傳：%1$s 空間已滿</string>
+    <string name="upload_failed">上傳到 %1$s 失敗</string>
+    <string name="upload_signed_out">尚未上傳：請重新登入 %1$s</string>
+    <string name="delete_scan_cloud">%1$s 中的檔案會保留。</string>
+</resources>

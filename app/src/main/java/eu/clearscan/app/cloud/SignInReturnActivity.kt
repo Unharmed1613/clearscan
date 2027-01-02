@@ -2,6 +2,7 @@ package eu.clearscan.app.cloud
 
 import android.app.Activity
 import android.os.Bundle
+import android.util.Log
 import eu.clearscan.app.cloudIntent
 import eu.clearscan.app.graph
 import kotlinx.coroutines.launch
@@ -15,6 +16,8 @@ class SignInReturnActivity : Activity() {
         if (answer != null && answer.isHierarchical) {
             val state = answer.getQueryParameter("state")
             val code = answer.getQueryParameter("code")
+            // The reason only, never the code.
+            if (code == null) Log.w("clearscan", "Sign-in refused: ${answer.getQueryParameter("error")?.take(60)}")
             val graph = graph
             graph.scope.launch { graph.cloud.finishSignIn(state, code) }
         }

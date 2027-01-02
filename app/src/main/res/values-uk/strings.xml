@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Word in the suggested file name: "2026-12-19 Letter" -->
+    <string name="letter">Лист</string>
+
+    <string name="take_photo">Зробити фото</string>
+    <string name="flash_auto">Спалах: автоматично</string>
+    <string name="flash_on">Спалах: увімкнено</string>
+    <string name="flash_off">Спалах: вимкнено</string>
+    <string name="auto_shutter">Автоматична зйомка</string>
+    <string name="auto">Авто</string>
+    <plurals name="pages">
+        <item quantity="one">%d сторінка</item>
+        <item quantity="few">%d сторінки</item>
+        <item quantity="many">%d сторінок</item>
+        <item quantity="other">%d сторінки</item>
+    </plurals>
+    <string name="photo_failed">Не вдалося зробити фото. Спробуйте ще раз.</string>
+
+    <string name="permission_title">clearscan потрібна камера</string>
+    <string name="permission_text">Без доступу до камери застосунок не зможе фотографувати ваші листи. Фото залишаються на цьому телефоні.</string>
+    <string name="permission_button">Дозволити доступ до камери</string>
+    <string name="camera_failed_title">Камера недоступна</string>
+    <string name="camera_failed_text">Можливо, її використовує інший застосунок. Закрийте його й спробуйте ще раз.</string>
+    <string name="try_again">Спробувати ще раз</string>
+
+    <string name="back">Назад до камери</string>
+    <string name="page_of">Сторінка %1$d з %2$d</string>
+    <string name="previous_page">Попередня сторінка</string>
+    <string name="next_page">Наступна сторінка</string>
+    <string name="corners_description">Фото з рамкою, яку можна перетягувати за кути</string>
+    <string name="corners_hint">Перетягніть кут або сторону рамки, якщо вони не збігаються з краєм паперу.</string>
+    <string name="no_edge_hint">Край паперу не знайдено. Перетягніть кути рамки на лист.</string>
+    <string name="crop_a4">A4</string>
+    <string name="crop_free">Вільно</string>
+    <string name="a4_hint">Потягніть за кут, щоб змінити розмір, або всередині рамки, щоб її пересунути.</string>
+    <string name="photo_unreadable">Це фото не відкривається. Видаліть сторінку й зніміть її ще раз.</string>
+    <string name="rotate">Обернути</string>
+    <string name="undo">Скасувати дію</string>
+    <string name="add_page">+ Сторінка</string>
+    <string name="save_pdf">Зберегти PDF</string>
+    <string name="delete_page">Видалити сторінку</string>
+    <string name="delete_page_question">Видалити цю сторінку?</string>
+    <string name="delete">Видалити</string>
+    <string name="cancel">Скасувати</string>
+
+    <string name="saving_page">Зберігається сторінка %1$d з %2$d</string>
+    <string name="saved">PDF збережено</string>
+    <string name="no_space">Недостатньо місця. Звільніть пам’ять і збережіть ще раз. Ваш скан нікуди не зник.</string>
+    <string name="save_failed">Не вдалося зберегти PDF. Спробуйте ще раз. Ваш скан нікуди не зник.</string>
+    <string name="storage_failed">Не вдалося зберегти зміну. Звільніть пам’ять і спробуйте ще раз.</string>
+    <string name="no_picker">На цьому телефоні немає застосунку «Файли», тому зберегти нікуди. Увімкніть його в налаштуваннях системи.</string>
+
+    <string name="resume_title">Продовжити останній скан?</string>
+    <plurals name="resume_text">
+        <item quantity="one">%d сторінку ще не збережено.</item>
+        <item quantity="few">%d сторінки ще не збережено.</item>
+        <item quantity="many">%d сторінок ще не збережено.</item>
+        <item quantity="other">%d сторінки ще не збережено.</item>
+    </plurals>
+    <string name="resume_continue">Продовжити</string>
+    <string name="resume_discard">Видалити</string>
+
+    <!-- Viewer -->
+    <string name="go_back">Назад</string>
+    <string name="more">Більше</string>
+    <string name="page_number">%1$d / %2$d</string>
+    <string name="go_to_page">Перейти до сторінки</string>
+    <string name="page_range">Сторінка від 1 до %1$d</string>
+    <string name="go">Перейти</string>
+    <string name="share">Поділитися</string>
+    <string name="print">Друк</string>
+    <string name="print_protected">Android не може передати пароль на друк. clearscan не створює незахищену копію цього PDF-файлу.</string>
+    <string name="export">Зберегти на телефон</string>
+    <string name="rename">Перейменувати</string>
+    <string name="page_unreadable">Не вдалося показати цю сторінку</string>
+    <string name="open">Відкрити</string>
+    <string name="open_in_other_app">Відкрити в іншому застосунку</string>
+    <string name="password">Пароль</string>
+    <string name="password_text">Цей PDF-файл захищено паролем.</string>
+    <string name="password_wrong">Неправильний пароль.</string>
+    <string name="password_unsupported">Цей PDF-файл захищено паролем. clearscan може відкрити його лише на Android 15 і новіших версіях.</string>
+    <string name="pdf_damaged">Цей PDF-файл пошкоджено, показати його неможливо.</string>
+    <string name="pdf_gone">Цей файл більше недоступний. Відкрийте його ще раз із того самого застосунку.</string>
+    <string name="view_no_space">Недостатньо місця, щоб відкрити цей PDF-файл. Звільніть пам’ять і спробуйте ще раз.</string>
+    <string name="exported">Збережено на телефон</string>
+    <string name="export_no_space">Недостатньо місця. Звільніть пам’ять і спробуйте ще раз.</string>
+    <string name="export_failed">Не вдалося зберегти PDF у це місце. Спробуйте ще раз або виберіть інше.</string>
+    <string name="share_failed">Не вдалося передати PDF. Звільніть пам’ять і спробуйте ще раз.</string>
+
+    <!-- Scans -->
+    <string name="save">Зберегти</string>
+    <string name="name">Назва</string>
+    <string name="tab_scan">Сканувати</string>
+    <string name="tab_scans">Скани</string>
+    <string name="more_for">Більше: %1$s</string>
+    <string name="rename_title">Перейменувати скан</string>
+    <string name="delete_scan_title">Видалити «%1$s»?</string>
+    <string name="delete_scan_text">Скан буде видалено з цього телефону.</string>
+    <string name="local_hint">Ваші скани зберігаються лише на цьому телефоні. Якщо видалити clearscan, вони теж видаляться.</string>
+    <string name="understood">Зрозуміло</string>
+    <string name="no_scans">Тут з’являться збережені скани.</string>
+    <string name="scan_letter">Сканувати лист</string>
+    <string name="default_app">Відкривати PDF у clearscan</string>
+    <string name="scan_gone">Цього скану більше немає.</string>
+    <string name="default_steps">Торкніться PDF-файлу в будь-якому застосунку, наприклад у «Файлах» або в пошті. Виберіть clearscan, а потім «Завжди».</string>
+    <string name="default_is_clearscan">PDF-файли вже відкриваються в clearscan. Деякі застосунки все одно показують їх самі, Android на це не впливає.</string>
+    <string name="default_other">Зараз PDF-файли відкриває %1$s. Спершу скасуйте це в налаштуваннях того застосунку, у розділі «Відкривати за умовчанням».</string>
+    <string name="default_settings">Перейти до налаштувань</string>
+
+    <!-- Filters and order of the pages -->
+    <string name="filter">Фільтр</string>
+    <string name="filter_is">Фільтр: %1$s</string>
+    <string name="filter_color">Кольоровий</string>
+    <string name="filter_gray">Сірий</string>
+    <string name="filter_bw">Чорно-білий</string>
+    <string name="filter_none">Оригінал</string>
+    <string name="filter_all">Для всіх сторінок</string>
+    <string name="filter_preview">Готова сторінка</string>
+    <string name="page_order">Порядок сторінок</string>
+    <string name="page_title">Сторінка %1$d</string>
+    <string name="move_forward">Перемістити сторінку %1$d вгору</string>
+    <string name="move_back">Перемістити сторінку %1$d вниз</string>
+    <string name="retake">Перезняти</string>
+    <string name="retake_page">Перезняти сторінку %1$d</string>
+
+    <!-- Photos from other apps -->
+    <string name="import_photos">Імпортувати фото</string>
+    <string name="import_progress">Фото %1$d з %2$d</string>
+    <string name="import_no_space">Для всіх фото не вистачає місця. Звільніть пам’ять та імпортуйте решту ще раз.</string>
+    <string name="no_photo_app">На цьому телефоні немає застосунку для вибору фото.</string>
+    <plurals name="import_unreadable">
+        <item quantity="one">Не вдалося відкрити %d фото.</item>
+        <item quantity="few">Не вдалося відкрити %d фото.</item>
+        <item quantity="many">Не вдалося відкрити %d фото.</item>
+        <item quantity="other">Не вдалося відкрити %d фото.</item>
+    </plurals>
+
+    <!-- Cloud -->
+    <string name="cloud">Хмара</string>
+    <string name="cloud_hint">Завантажує кожен новий скан як PDF у ваш власний обліковий запис. clearscan не шифрує файли, щоб їх могли відкривати інші застосунки.</string>
+    <string name="cloud_none">Поки немає доступних сервісів.</string>
+    <string name="cloud_connect">Підключити %1$s</string>
+    <string name="cloud_koofr_access">Koofr може надати доступ лише до всіх ваших файлів одразу. clearscan використовує тільки папку «clearscan».</string>
+    <string name="cloud_continue">Продовжити</string>
+    <string name="cloud_connected">Підключено: %1$s</string>
+    <string name="cloud_folder">Папка: %1$s</string>
+    <string name="cloud_signed_out">Вхід більше не дійсний. Увійдіть знову. Після цього завантажаться скани, що очікують.</string>
+    <string name="cloud_sign_in_again">Увійти знову</string>
+    <string name="cloud_only_wifi">Завантажувати лише через Wi-Fi</string>
+    <string name="cloud_disconnect">Відключити</string>
+    <string name="cloud_disconnect_title">Відключити %1$s?</string>
+    <string name="cloud_disconnect_text">Ваші скани залишаться на цьому телефоні й у хмарі. Нові скани більше не завантажуватимуться.</string>
+    <string name="cloud_disconnect_confirm">Так, відключити</string>
+    <string name="cloud_now_connected">Підключено.</string>
+    <string name="cloud_not_connected">Не вдалося підключитися.</string>
+    <string name="upload_to">Завантажити в %1$s</string>
+    <string name="upload_again">Завантажити ще раз</string>
+    <string name="upload_waiting">Очікує завантаження в %1$s</string>
+    <string name="upload_done">У %1$s</string>
+    <string name="upload_full">Не завантажено: у %1$s немає місця</string>
+    <string name="upload_failed">Не вдалося завантажити в %1$s</string>
+    <string name="upload_signed_out">Ще не завантажено: увійдіть у %1$s знову</string>
+    <string name="delete_scan_cloud">Файл у %1$s залишиться.</string>
+</resources>

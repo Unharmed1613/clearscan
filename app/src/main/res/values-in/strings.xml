@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Word in the suggested file name: "2026-12-19 Letter" -->
+    <string name="letter">Surat</string>
+
+    <string name="take_photo">Ambil foto</string>
+    <string name="flash_auto">Flash: otomatis</string>
+    <string name="flash_on">Flash: aktif</string>
+    <string name="flash_off">Flash: nonaktif</string>
+    <string name="auto_shutter">Jepret otomatis</string>
+    <string name="auto">Otomatis</string>
+    <plurals name="pages">
+        <item quantity="other">%d halaman</item>
+    </plurals>
+    <string name="photo_failed">Foto tidak dapat diambil. Coba lagi.</string>
+
+    <string name="permission_title">clearscan memerlukan kamera</string>
+    <string name="permission_text">Tanpa akses kamera, aplikasi tidak dapat memotret surat Anda. Foto tetap tersimpan di ponsel ini.</string>
+    <string name="permission_button">Izinkan akses kamera</string>
+    <string name="camera_failed_title">Kamera tidak tersedia</string>
+    <string name="camera_failed_text">Mungkin kamera sedang digunakan aplikasi lain. Tutup aplikasi itu, lalu coba lagi.</string>
+    <string name="try_again">Coba lagi</string>
+
+    <string name="back">Kembali ke kamera</string>
+    <string name="page_of">Halaman %1$d dari %2$d</string>
+    <string name="previous_page">Halaman sebelumnya</string>
+    <string name="next_page">Halaman berikutnya</string>
+    <string name="corners_description">Foto dengan bingkai yang sudutnya dapat digeser</string>
+    <string name="corners_hint">Geser sudut atau sisi yang belum pas dengan tepi kertas.</string>
+    <string name="no_edge_hint">Tepi kertas tidak ditemukan. Geser sudutnya ke tepi surat.</string>
+    <string name="crop_a4">A4</string>
+    <string name="crop_free">Bebas</string>
+    <string name="a4_hint">Geser sudut untuk mengubah ukuran, geser bagian dalam bingkai untuk memindahkannya.</string>
+    <string name="photo_unreadable">Foto ini tidak dapat dibuka. Hapus halaman ini, lalu foto lagi.</string>
+    <string name="rotate">Putar</string>
+    <string name="undo">Urungkan</string>
+    <string name="add_page">+ Halaman</string>
+    <string name="save_pdf">Simpan PDF</string>
+    <string name="delete_page">Hapus halaman</string>
+    <string name="delete_page_question">Hapus halaman ini?</string>
+    <string name="delete">Hapus</string>
+    <string name="cancel">Batal</string>
+
+    <string name="saving_page">Menyimpan halaman %1$d dari %2$d</string>
+    <string name="saved">PDF disimpan</string>
+    <string name="no_space">Penyimpanan tidak cukup. Kosongkan sebagian ruang, lalu simpan lagi. Pindaian Anda masih ada di sini.</string>
+    <string name="save_failed">PDF tidak dapat disimpan. Coba lagi. Pindaian Anda masih ada di sini.</string>
+    <string name="storage_failed">Perubahan tidak dapat disimpan. Kosongkan sebagian ruang, lalu coba lagi.</string>
+    <string name="no_picker">Ponsel ini tidak memiliki aplikasi file, jadi tidak ada tempat untuk menyimpan. Aktifkan aplikasi File di pengaturan sistem.</string>
+
+    <string name="resume_title">Lanjutkan pindaian terakhir?</string>
+    <plurals name="resume_text">
+        <item quantity="other">%d halaman belum disimpan.</item>
+    </plurals>
+    <string name="resume_continue">Lanjutkan</string>
+    <string name="resume_discard">Buang</string>
+
+    <!-- Viewer -->
+    <string name="go_back">Kembali</string>
+    <string name="more">Lainnya</string>
+    <string name="page_number">%1$d / %2$d</string>
+    <string name="go_to_page">Buka halaman</string>
+    <string name="page_range">Halaman 1 sampai %1$d</string>
+    <string name="go">Buka</string>
+    <string name="share">Bagikan</string>
+    <string name="print">Cetak</string>
+    <string name="print_protected">Android tidak dapat meneruskan sandi ke printer. clearscan tidak membuat salinan PDF ini tanpa perlindungan.</string>
+    <string name="export">Simpan ke ponsel</string>
+    <string name="rename">Ganti nama</string>
+    <string name="page_unreadable">Halaman ini tidak dapat ditampilkan</string>
+    <string name="open">Buka</string>
+    <string name="open_in_other_app">Buka di aplikasi lain</string>
+    <string name="password">Sandi</string>
+    <string name="password_text">PDF ini dilindungi sandi.</string>
+    <string name="password_wrong">Sandi ini salah.</string>
+    <string name="password_unsupported">PDF ini dilindungi sandi. clearscan hanya dapat membukanya mulai Android 15.</string>
+    <string name="pdf_damaged">PDF ini rusak dan tidak dapat ditampilkan.</string>
+    <string name="pdf_gone">File ini tidak dapat dijangkau lagi. Buka lagi dari aplikasi asalnya.</string>
+    <string name="view_no_space">Penyimpanan tidak cukup untuk membuka PDF ini. Kosongkan sebagian ruang, lalu coba lagi.</string>
+    <string name="exported">Disimpan ke ponsel</string>
+    <string name="export_no_space">Penyimpanan tidak cukup. Kosongkan sebagian ruang, lalu coba lagi.</string>
+    <string name="export_failed">PDF tidak dapat disimpan di sana. Coba lagi atau pilih lokasi lain.</string>
+    <string name="share_failed">PDF tidak dapat dibagikan. Kosongkan sebagian ruang, lalu coba lagi.</string>
+
+    <!-- Scans -->
+    <string name="save">Simpan</string>
+    <string name="name">Nama</string>
+    <string name="tab_scan">Pindai</string>
+    <string name="tab_scans">Pindaian</string>
+    <string name="more_for">Opsi lainnya untuk %1$s</string>
+    <string name="rename_title">Ganti nama pindaian</string>
+    <string name="delete_scan_title">Hapus “%1$s”?</string>
+    <string name="delete_scan_text">Pindaian akan dihapus dari ponsel ini.</string>
+    <string name="local_hint">Pindaian Anda hanya ada di ponsel ini. Jika clearscan di-uninstal, semuanya akan terhapus.</string>
+    <string name="understood">Mengerti</string>
+    <string name="no_scans">Pindaian yang Anda simpan muncul di sini.</string>
+    <string name="scan_letter">Pindai surat</string>
+    <string name="default_app">Buka PDF dengan clearscan</string>
+    <string name="scan_gone">Pindaian ini sudah tidak ada.</string>
+    <string name="default_steps">Ketuk PDF di aplikasi apa pun, misalnya di File atau di email. Pilih clearscan, lalu “Selalu”.</string>
+    <string name="default_is_clearscan">PDF sudah dibuka dengan clearscan. Beberapa aplikasi tetap menampilkan PDF sendiri, dan Android tidak dapat mengubahnya.</string>
+    <string name="default_other">Saat ini PDF dibuka dengan %1$s. Batalkan dulu di pengaturan aplikasi tersebut, di bagian “Buka secara default”.</string>
+    <string name="default_settings">Buka pengaturan</string>
+
+    <!-- Filters and order of the pages -->
+    <string name="filter">Filter</string>
+    <string name="filter_is">Filter: %1$s</string>
+    <string name="filter_color">Warna</string>
+    <string name="filter_gray">Abu-abu</string>
+    <string name="filter_bw">Hitam putih</string>
+    <string name="filter_none">Asli</string>
+    <string name="filter_all">Untuk semua halaman</string>
+    <string name="filter_preview">Hasil akhir halaman</string>
+    <string name="page_order">Urutan halaman</string>
+    <string name="page_title">Halaman %1$d</string>
+    <string name="move_forward">Pindahkan halaman %1$d ke atas</string>
+    <string name="move_back">Pindahkan halaman %1$d ke bawah</string>
+    <string name="retake">Foto ulang</string>
+    <string name="retake_page">Foto ulang halaman %1$d</string>
+
+    <!-- Photos from other apps -->
+    <string name="import_photos">Impor foto</string>
+    <string name="import_progress">Foto %1$d dari %2$d</string>
+    <string name="import_no_space">Penyimpanan tidak cukup untuk semua foto. Kosongkan sebagian ruang, lalu impor lagi foto yang belum masuk.</string>
+    <string name="no_photo_app">Ponsel ini tidak memiliki aplikasi untuk memilih foto.</string>
+    <plurals name="import_unreadable">
+        <item quantity="other">%d foto tidak dapat dibuka.</item>
+    </plurals>
+
+    <!-- Cloud -->
+    <string name="cloud">Cloud</string>
+    <string name="cloud_hint">Mengunggah setiap pindaian baru sebagai PDF ke akun Anda sendiri. clearscan tidak mengenkripsi file, agar aplikasi lain dapat membukanya.</string>
+    <string name="cloud_none">Belum ada layanan yang tersedia.</string>
+    <string name="cloud_connect">Hubungkan ke %1$s</string>
+    <string name="cloud_koofr_access">Koofr hanya dapat memberi akses ke semua file Anda. clearscan hanya menggunakan folder “clearscan”.</string>
+    <string name="cloud_continue">Lanjutkan</string>
+    <string name="cloud_connected">Terhubung: %1$s</string>
+    <string name="cloud_folder">Folder: %1$s</string>
+    <string name="cloud_signed_out">Koneksi sudah tidak berlaku. Masuk lagi. Setelah itu, pindaian yang menunggu akan diunggah.</string>
+    <string name="cloud_sign_in_again">Masuk lagi</string>
+    <string name="cloud_only_wifi">Unggah hanya lewat Wi-Fi</string>
+    <string name="cloud_disconnect">Putuskan koneksi</string>
+    <string name="cloud_disconnect_title">Putuskan koneksi ke %1$s?</string>
+    <string name="cloud_disconnect_text">Pindaian Anda tetap ada di ponsel ini dan di cloud. Pindaian baru tidak lagi diunggah.</string>
+    <string name="cloud_disconnect_confirm">Ya, putuskan</string>
+    <string name="cloud_now_connected">Terhubung.</string>
+    <string name="cloud_not_connected">Tidak dapat terhubung.</string>
+    <string name="upload_to">Unggah ke %1$s</string>
+    <string name="upload_again">Coba unggah lagi</string>
+    <string name="upload_waiting">Menunggu diunggah ke %1$s</string>
+    <string name="upload_done">Di %1$s</string>
+    <string name="upload_full">Tidak diunggah: %1$s penuh</string>
+    <string name="upload_failed">Gagal mengunggah ke %1$s</string>
+    <string name="upload_signed_out">Belum diunggah: masuk lagi ke %1$s</string>
+    <string name="delete_scan_cloud">File di %1$s tetap ada.</string>
+</resources>

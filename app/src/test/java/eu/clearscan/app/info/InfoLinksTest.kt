@@ -35,9 +35,10 @@ class InfoLinksTest {
     }
 
     @Test
-    fun `privacy and imprint are always English`() {
+    fun `privacy, imprint and terms are always English`() {
         val links = InfoLinks("clearsum", "de", site)
         assertEquals("https://clearapps.eu/clearsum/privacy.html", links.privacy)
         assertEquals("https://clearapps.eu/imprint.html", links.imprint)
+        assertEquals("https://clearapps.eu/clearsum/terms.html", links.terms)
     }
 }

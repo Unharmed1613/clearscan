@@ -20,6 +20,7 @@ class InfoLinks(app: String, language: String, websiteLanguages: Set<String>) {
     // Legal pages exist in English only.
     val privacy = "$SITE$app/privacy.html"
     val imprint = SITE + "imprint.html"
+    val terms = "$SITE$app/terms.html"
 
     val source = "https://github.com/Unharmed1613/$app"
     val developer = "https://timogenzen.de"

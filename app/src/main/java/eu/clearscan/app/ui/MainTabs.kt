@@ -19,12 +19,14 @@ enum class MainTab { CAMERA, SCANS }
 @Composable
 fun MainTabs(selected: MainTab, enabled: Boolean = true, open: (MainTab) -> Unit) {
     val dark = selected == MainTab.CAMERA
-    val colors = if (!dark) NavigationBarItemDefaults.colors() else NavigationBarItemDefaults.colors(
+    val colors = if (!dark) NavigationBarItemDefaults.colors(
+        indicatorColor = MaterialTheme.colorScheme.tertiaryContainer, selectedIconColor = MaterialTheme.colorScheme.onTertiaryContainer,
+    ) else NavigationBarItemDefaults.colors(
         selectedIconColor = Color.Black, selectedTextColor = Color.White, indicatorColor = Color.White,
         unselectedIconColor = Color.White, unselectedTextColor = Color.White,
         disabledIconColor = Color.White.copy(alpha = 0.5f), disabledTextColor = Color.White.copy(alpha = 0.5f),
     )
-    NavigationBar(containerColor = if (dark) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh, tonalElevation = NavigationBarDefaults.Elevation) {
+    NavigationBar(containerColor = if (dark) Color.Black else MaterialTheme.colorScheme.surfaceContainer, tonalElevation = NavigationBarDefaults.Elevation) {
         for ((tab, icon, label) in listOf(Triple(MainTab.CAMERA, R.drawable.ic_scan, R.string.tab_scan), Triple(MainTab.SCANS, R.drawable.ic_scans, R.string.tab_scans))) {
             NavigationBarItem(
                 tab == selected, { if (tab != selected) open(tab) }, { Icon(painterResource(icon), null) },

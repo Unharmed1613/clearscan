@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -198,8 +199,14 @@ fun EditScreen(
                 }
             }
             Row(Modifier.fillMaxWidth().padding(16.dp), Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(actions.addPage, Modifier.weight(1f).heightIn(min = 52.dp), enabled) { Text(stringResource(R.string.add_page)) }
-                Button(actions.save, Modifier.weight(1f).heightIn(min = 52.dp), enabled) { Text(stringResource(R.string.save_pdf)) }
+                // Little padding, so that large text does not break in the middle of a word.
+                val padding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                OutlinedButton(actions.addPage, Modifier.weight(1f).heightIn(min = 52.dp), enabled, contentPadding = padding) {
+                    Text(stringResource(R.string.add_page), textAlign = TextAlign.Center)
+                }
+                Button(actions.save, Modifier.weight(1f).heightIn(min = 52.dp), enabled, contentPadding = padding) {
+                    Text(stringResource(R.string.save_pdf), textAlign = TextAlign.Center)
+                }
             }
         }
     }
@@ -218,9 +225,12 @@ fun EditScreen(
 @Composable
 private fun FormatChoice(format: PageFormat, onChange: (PageFormat) -> Unit) {
     val choices = listOf(PageFormat.ORIGINAL to R.string.crop_free, PageFormat.A4 to R.string.crop_a4)
+    val colors = SegmentedButtonDefaults.colors(
+        activeContainerColor = MaterialTheme.colorScheme.tertiaryContainer, activeContentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+    )
     SingleChoiceSegmentedButtonRow {
         choices.forEachIndexed { i, (choice, label) ->
-            SegmentedButton(choice == format, { onChange(choice) }, SegmentedButtonDefaults.itemShape(i, choices.size), icon = {}) {
+            SegmentedButton(choice == format, { onChange(choice) }, SegmentedButtonDefaults.itemShape(i, choices.size), colors = colors, icon = {}) {
                 Text(stringResource(label), maxLines = 1)
             }
         }

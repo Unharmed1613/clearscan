@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Word in the suggested file name: "2026-12-19 Letter" -->
+    <string name="letter">خطاب</string>
+
+    <string name="take_photo">التقاط صورة</string>
+    <string name="flash_auto">الفلاش: تلقائي</string>
+    <string name="flash_on">الفلاش: مفعّل</string>
+    <string name="flash_off">الفلاش: غير مفعّل</string>
+    <string name="auto_shutter">الالتقاط التلقائي</string>
+    <string name="auto">تلقائي</string>
+    <plurals name="pages">
+        <item quantity="zero">الصفحات: %d</item>
+        <item quantity="one">الصفحات: %d</item>
+        <item quantity="two">الصفحات: %d</item>
+        <item quantity="few">الصفحات: %d</item>
+        <item quantity="many">الصفحات: %d</item>
+        <item quantity="other">الصفحات: %d</item>
+    </plurals>
+    <string name="photo_failed">تعذّر التقاط الصورة. حاول مرة أخرى.</string>
+
+    <string name="permission_title">يحتاج clearscan إلى الكاميرا</string>
+    <string name="permission_text">من دون الوصول إلى الكاميرا لا يستطيع التطبيق تصوير خطاباتك. تبقى الصور على هذا الهاتف.</string>
+    <string name="permission_button">السماح باستخدام الكاميرا</string>
+    <string name="camera_failed_title">الكاميرا غير متاحة</string>
+    <string name="camera_failed_text">ربما يستخدمها تطبيق آخر. أغلق ذلك التطبيق وحاول مرة أخرى.</string>
+    <string name="try_again">إعادة المحاولة</string>
+
+    <string name="back">الرجوع إلى الكاميرا</string>
+    <string name="page_of">الصفحة %1$d من %2$d</string>
+    <string name="previous_page">الصفحة السابقة</string>
+    <string name="next_page">الصفحة التالية</string>
+    <string name="corners_description">صورة بإطار يمكنك سحبه من زواياه</string>
+    <string name="corners_hint">اسحب زاوية أو ضلعًا إذا لم يكن الإطار على حافة الورقة تمامًا.</string>
+    <string name="no_edge_hint">لم يُعثر على حافة الورقة. اسحب الزوايا إلى زوايا الخطاب.</string>
+    <string name="crop_a4">A4</string>
+    <string name="crop_free">حر</string>
+    <string name="a4_hint">اسحب زاوية لتغيير الحجم، أو اسحب من داخل الإطار لتحريكه.</string>
+    <string name="photo_unreadable">تعذّر فتح هذه الصورة. احذف الصفحة وصوّرها من جديد.</string>
+    <string name="rotate">تدوير</string>
+    <string name="undo">تراجع</string>
+    <string name="add_page">+ صفحة</string>
+    <string name="save_pdf">حفظ PDF</string>
+    <string name="delete_page">حذف الصفحة</string>
+    <string name="delete_page_question">حذف هذه الصفحة؟</string>
+    <string name="delete">حذف</string>
+    <string name="cancel">إلغاء</string>
+
+    <string name="saving_page">جارٍ حفظ الصفحة %1$d من %2$d</string>
+    <string name="saved">تم حفظ ملف PDF</string>
+    <string name="no_space">مساحة التخزين غير كافية. وفّر بعض المساحة واحفظ مرة أخرى. مستندك ما زال هنا.</string>
+    <string name="save_failed">تعذّر حفظ ملف PDF. حاول مرة أخرى. مستندك ما زال هنا.</string>
+    <string name="storage_failed">تعذّر حفظ التغيير. وفّر بعض المساحة وحاول مرة أخرى.</string>
+    <string name="no_picker">لا يوجد تطبيق ملفات على هذا الهاتف، لذلك لا يوجد مكان للحفظ. فعّل تطبيق «الملفات» في إعدادات النظام.</string>
+
+    <string name="resume_title">هل تريد متابعة آخر مستند؟</string>
+    <plurals name="resume_text">
+        <item quantity="zero">الصفحات التي لم تُحفظ بعد: %d</item>
+        <item quantity="one">الصفحات التي لم تُحفظ بعد: %d</item>
+        <item quantity="two">الصفحات التي لم تُحفظ بعد: %d</item>
+        <item quantity="few">الصفحات التي لم تُحفظ بعد: %d</item>
+        <item quantity="many">الصفحات التي لم تُحفظ بعد: %d</item>
+        <item quantity="other">الصفحات التي لم تُحفظ بعد: %d</item>
+    </plurals>
+    <string name="resume_continue">متابعة</string>
+    <string name="resume_discard">تجاهل</string>
+
+    <!-- Viewer -->
+    <string name="go_back">رجوع</string>
+    <string name="more">المزيد</string>
+    <string name="page_number">%1$d / %2$d</string>
+    <string name="go_to_page">الانتقال إلى صفحة</string>
+    <string name="page_range">صفحة من 1 إلى %1$d</string>
+    <string name="go">انتقال</string>
+    <string name="share">مشاركة</string>
+    <string name="print">طباعة</string>
+    <string name="print_protected">لا يستطيع Android تمرير كلمة المرور إلى الطابعة. ولا ينشئ clearscan نسخة غير محمية من ملف PDF هذا.</string>
+    <string name="export">حفظ على الهاتف</string>
+    <string name="rename">إعادة التسمية</string>
+    <string name="page_unreadable">تعذّر عرض هذه الصفحة</string>
+    <string name="open">فتح</string>
+    <string name="open_in_other_app">فتح في تطبيق آخر</string>
+    <string name="password">كلمة المرور</string>
+    <string name="password_text">ملف PDF هذا محمي بكلمة مرور.</string>
+    <string name="password_wrong">كلمة المرور هذه غير صحيحة.</string>
+    <string name="password_unsupported">ملف PDF هذا محمي بكلمة مرور. لا يستطيع clearscan فتحه إلا بدءًا من Android 15.</string>
+    <string name="pdf_damaged">ملف PDF هذا تالف ولا يمكن عرضه.</string>
+    <string name="pdf_gone">لم يعد الوصول إلى هذا الملف ممكنًا. افتحه مرة أخرى من التطبيق الذي جاء منه.</string>
+    <string name="view_no_space">مساحة التخزين لا تكفي لفتح ملف PDF هذا. وفّر بعض المساحة وحاول مرة أخرى.</string>
+    <string name="exported">تم الحفظ على الهاتف</string>
+    <string name="export_no_space">مساحة التخزين غير كافية. وفّر بعض المساحة وحاول مرة أخرى.</string>
+    <string name="export_failed">تعذّر حفظ ملف PDF هناك. حاول مرة أخرى أو اختر مكانًا آخر.</string>
+    <string name="share_failed">تعذّرت مشاركة ملف PDF. وفّر بعض المساحة وحاول مرة أخرى.</string>
+
+    <!-- Scans -->
+    <string name="save">حفظ</string>
+    <string name="name">الاسم</string>
+    <string name="tab_scan">مسح ضوئي</string>
+    <string name="tab_scans">المستندات</string>
+    <string name="more_for">خيارات أخرى: %1$s</string>
+    <string name="rename_title">إعادة تسمية المستند</string>
+    <string name="delete_scan_title">حذف «%1$s»؟</string>
+    <string name="delete_scan_text">سيُزال المستند من هذا الهاتف.</string>
+    <string name="local_hint">مستنداتك موجودة على هذا الهاتف فقط. إذا ألغيت تثبيت clearscan فستُحذف.</string>
+    <string name="understood">حسنًا</string>
+    <string name="no_scans">تظهر هنا مستنداتك المحفوظة.</string>
+    <string name="scan_letter">مسح خطاب ضوئيًا</string>
+    <string name="default_app">فتح ملفات PDF باستخدام clearscan</string>
+    <string name="scan_gone">لم يعد هذا المستند موجودًا.</string>
+    <string name="default_steps">اضغط على ملف PDF في أي تطبيق، مثلًا في «الملفات» أو في رسالة بريد إلكتروني. اختر clearscan ثم «دائمًا».</string>
+    <string name="default_is_clearscan">تُفتح ملفات PDF باستخدام clearscan بالفعل. لكن بعض التطبيقات تعرض ملفات PDF بنفسها، ولا يستطيع Android تغيير ذلك.</string>
+    <string name="default_other">تُفتح ملفات PDF حاليًا باستخدام %1$s. ألغِ ذلك أولًا في إعدادات ذلك التطبيق ضمن «الفتح تلقائيًا».</string>
+    <string name="default_settings">فتح الإعدادات</string>
+
+    <!-- Filters and order of the pages -->
+    <string name="filter">الفلتر</string>
+    <string name="filter_is">الفلتر: %1$s</string>
+    <string name="filter_color">ألوان</string>
+    <string name="filter_gray">تدرج رمادي</string>
+    <string name="filter_bw">أبيض وأسود</string>
+    <string name="filter_none">الأصل</string>
+    <string name="filter_all">لكل الصفحات</string>
+    <string name="filter_preview">الصفحة النهائية</string>
+    <string name="page_order">ترتيب الصفحات</string>
+    <string name="page_title">الصفحة %1$d</string>
+    <string name="move_forward">نقل الصفحة %1$d إلى أعلى</string>
+    <string name="move_back">نقل الصفحة %1$d إلى أسفل</string>
+    <string name="retake">إعادة التصوير</string>
+    <string name="retake_page">إعادة تصوير الصفحة %1$d</string>
+
+    <!-- Photos from other apps -->
+    <string name="import_photos">استيراد صور</string>
+    <string name="import_progress">الصورة %1$d من %2$d</string>
+    <string name="import_no_space">مساحة التخزين لا تكفي لكل الصور. وفّر بعض المساحة واستورد الصور الناقصة مرة أخرى.</string>
+    <string name="no_photo_app">لا يوجد على هذا الهاتف تطبيق لاختيار الصور.</string>
+    <plurals name="import_unreadable">
+        <item quantity="zero">الصور التي تعذّر فتحها: %d</item>
+        <item quantity="one">الصور التي تعذّر فتحها: %d</item>
+        <item quantity="two">الصور التي تعذّر فتحها: %d</item>
+        <item quantity="few">الصور التي تعذّر فتحها: %d</item>
+        <item quantity="many">الصور التي تعذّر فتحها: %d</item>
+        <item quantity="other">الصور التي تعذّر فتحها: %d</item>
+    </plurals>
+
+    <!-- Cloud -->
+    <string name="cloud">السحابة</string>
+    <string name="cloud_hint">يُرفع كل مستند جديد بصيغة PDF إلى حسابك الخاص. لا يشفّر clearscan الملفات كي تتمكن التطبيقات الأخرى من فتحها.</string>
+    <string name="cloud_none">لا تتوفر أي خدمة بعد.</string>
+    <string name="cloud_connect">الاتصال بـ %1$s</string>
+    <string name="cloud_koofr_access">لا يستطيع Koofr إلا منح الوصول إلى كل ملفاتك، ولا يستخدم clearscan سوى المجلد «clearscan».</string>
+    <string name="cloud_continue">متابعة</string>
+    <string name="cloud_connected">متصل: %1$s</string>
+    <string name="cloud_folder">المجلد: %1$s</string>
+    <string name="cloud_signed_out">انتهت صلاحية الاتصال. سجّل الدخول مجددًا، وستُرفع المستندات المنتظرة بعد ذلك.</string>
+    <string name="cloud_sign_in_again">تسجيل الدخول مجددًا</string>
+    <string name="cloud_only_wifi">الرفع عبر Wi-Fi فقط</string>
+    <string name="cloud_disconnect">قطع الاتصال</string>
+    <string name="cloud_disconnect_title">هل تريد قطع الاتصال بـ %1$s؟</string>
+    <string name="cloud_disconnect_text">تبقى مستنداتك على هذا الهاتف وفي السحابة. لن تُرفع المستندات الجديدة بعد الآن.</string>
+    <string name="cloud_disconnect_confirm">نعم، قطع الاتصال</string>
+    <string name="cloud_now_connected">تم الاتصال.</string>
+    <string name="cloud_not_connected">تعذّر الاتصال.</string>
+    <string name="upload_to">الرفع إلى %1$s</string>
+    <string name="upload_again">إعادة محاولة الرفع</string>
+    <string name="upload_waiting">في انتظار الرفع إلى %1$s</string>
+    <string name="upload_done">في %1$s</string>
+    <string name="upload_full">لم يُرفع: مساحة %1$s ممتلئة</string>
+    <string name="upload_failed">فشل الرفع إلى %1$s</string>
+    <string name="upload_signed_out">لم يُرفع بعد: سجّل الدخول إلى %1$s مجددًا</string>
+    <string name="delete_scan_cloud">يبقى الملف في %1$s.</string>
+</resources>

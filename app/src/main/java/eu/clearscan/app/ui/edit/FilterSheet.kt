@@ -101,8 +101,8 @@ private fun Choice(filter: PageFilter, selected: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(
         selected, onClick, Modifier.size(56.dp).semantics { role = Role.RadioButton }, shape = RoundedCornerShape(16.dp),
-        color = if (selected) colors.secondaryContainer else colors.surfaceContainerHighest,
-        contentColor = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
+        color = if (selected) colors.tertiaryContainer else colors.surfaceContainerHighest,
+        contentColor = if (selected) colors.onTertiaryContainer else colors.onSurfaceVariant,
         border = if (selected) BorderStroke(2.dp, colors.primary) else null,
     ) {
         Box(contentAlignment = Alignment.Center) { Icon(painterResource(filter.icon), stringResource(filter.label)) }

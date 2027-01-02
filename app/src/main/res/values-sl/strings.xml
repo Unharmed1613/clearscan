@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Word in the suggested file name: "2026-12-19 Letter" -->
+    <string name="letter">Pismo</string>
+
+    <string name="take_photo">Fotografiraj</string>
+    <string name="flash_auto">Bliskavica: samodejno</string>
+    <string name="flash_on">Bliskavica: vklopljena</string>
+    <string name="flash_off">Bliskavica: izklopljena</string>
+    <string name="auto_shutter">Samodejno fotografiranje</string>
+    <string name="auto">Samodejno</string>
+    <plurals name="pages">
+        <item quantity="one">%d stran</item>
+        <item quantity="two">%d strani</item>
+        <item quantity="few">%d strani</item>
+        <item quantity="other">%d strani</item>
+    </plurals>
+    <string name="photo_failed">Fotografiranje ni uspelo. Poskusite znova.</string>
+
+    <string name="permission_title">clearscan potrebuje kamero</string>
+    <string name="permission_text">Brez dostopa do kamere aplikacija ne more fotografirati vaših pisem. Fotografije ostanejo v tem telefonu.</string>
+    <string name="permission_button">Dovoli dostop do kamere</string>
+    <string name="camera_failed_title">Kamera ni na voljo</string>
+    <string name="camera_failed_text">Morda jo uporablja druga aplikacija. Zaprite jo in poskusite znova.</string>
+    <string name="try_again">Poskusi znova</string>
+
+    <string name="back">Nazaj na kamero</string>
+    <string name="page_of">Stran %1$d od %2$d</string>
+    <string name="previous_page">Prejšnja stran</string>
+    <string name="next_page">Naslednja stran</string>
+    <string name="corners_description">Fotografija z okvirjem, ki ga lahko vlečete za vogale</string>
+    <string name="corners_hint">Povlecite vogal ali stranico, če se ne ujema natančno s papirjem.</string>
+    <string name="no_edge_hint">Rob papirja ni bil najden. Povlecite vogale na pismo.</string>
+    <string name="crop_a4">A4</string>
+    <string name="crop_free">Prosto</string>
+    <string name="a4_hint">Povlecite vogal, da spremenite velikost, ali notranjost okvirja, da ga premaknete.</string>
+    <string name="photo_unreadable">Te fotografije ni mogoče odpreti. Izbrišite stran in jo znova fotografirajte.</string>
+    <string name="rotate">Zasukaj</string>
+    <string name="undo">Razveljavi</string>
+    <string name="add_page">+ Stran</string>
+    <string name="save_pdf">Shrani PDF</string>
+    <string name="delete_page">Izbriši stran</string>
+    <string name="delete_page_question">Želite izbrisati to stran?</string>
+    <string name="delete">Izbriši</string>
+    <string name="cancel">Prekliči</string>
+
+    <string name="saving_page">Shranjevanje strani %1$d od %2$d</string>
+    <string name="saved">PDF je shranjen</string>
+    <string name="no_space">Premalo prostora. Sprostite nekaj prostora in shranite znova. Vaš sken je še vedno tukaj.</string>
+    <string name="save_failed">Datoteke PDF ni bilo mogoče shraniti. Poskusite znova. Vaš sken je še vedno tukaj.</string>
+    <string name="storage_failed">Spremembe ni bilo mogoče shraniti. Sprostite nekaj prostora in poskusite znova.</string>
+    <string name="no_picker">V tem telefonu ni aplikacije za datoteke, zato ni kam shraniti. V sistemskih nastavitvah omogočite aplikacijo Datoteke.</string>
+
+    <string name="resume_title">Želite nadaljevati zadnji sken?</string>
+    <plurals name="resume_text">
+        <item quantity="one">%d stran še ni shranjena.</item>
+        <item quantity="two">%d strani še nista shranjeni.</item>
+        <item quantity="few">%d strani še niso shranjene.</item>
+        <item quantity="other">%d strani še ni shranjenih.</item>
+    </plurals>
+    <string name="resume_continue">Nadaljuj</string>
+    <string name="resume_discard">Zavrzi</string>
+
+    <!-- Viewer -->
+    <string name="go_back">Nazaj</string>
+    <string name="more">Več</string>
+    <string name="page_number">%1$d / %2$d</string>
+    <string name="go_to_page">Pojdi na stran</string>
+    <string name="page_range">Stran od 1 do %1$d</string>
+    <string name="go">Pojdi</string>
+    <string name="share">Deli</string>
+    <string name="print">Natisni</string>
+    <string name="print_protected">Android tiskalniku ne more posredovati gesla. clearscan ne ustvari nezaščitene kopije te datoteke PDF.</string>
+    <string name="export">Shrani v telefon</string>
+    <string name="rename">Preimenuj</string>
+    <string name="page_unreadable">Te strani ni mogoče prikazati</string>
+    <string name="open">Odpri</string>
+    <string name="open_in_other_app">Odpri v drugi aplikaciji</string>
+    <string name="password">Geslo</string>
+    <string name="password_text">Ta datoteka PDF je zaščitena z geslom.</string>
+    <string name="password_wrong">To geslo ni pravilno.</string>
+    <string name="password_unsupported">Ta datoteka PDF je zaščitena z geslom. clearscan jo lahko odpre šele od Androida 15.</string>
+    <string name="pdf_damaged">Ta datoteka PDF je poškodovana in je ni mogoče prikazati.</string>
+    <string name="pdf_gone">Ta datoteka ni več dosegljiva. Znova jo odprite iz aplikacije, iz katere je prišla.</string>
+    <string name="view_no_space">Za odpiranje te datoteke PDF je premalo prostora. Sprostite nekaj prostora in poskusite znova.</string>
+    <string name="exported">Shranjeno v telefon</string>
+    <string name="export_no_space">Premalo prostora. Sprostite nekaj prostora in poskusite znova.</string>
+    <string name="export_failed">Datoteke PDF tja ni bilo mogoče shraniti. Poskusite znova ali izberite drugo mesto.</string>
+    <string name="share_failed">Datoteke PDF ni bilo mogoče deliti. Sprostite nekaj prostora in poskusite znova.</string>
+
+    <!-- Scans -->
+    <string name="save">Shrani</string>
+    <string name="name">Ime</string>
+    <string name="tab_scan">Skeniraj</string>
+    <string name="tab_scans">Skeni</string>
+    <string name="more_for">Več možnosti: %1$s</string>
+    <string name="rename_title">Preimenuj sken</string>
+    <string name="delete_scan_title">Želite izbrisati „%1$s“?</string>
+    <string name="delete_scan_text">Sken bo odstranjen iz tega telefona.</string>
+    <string name="local_hint">Vaši skeni so samo v tem telefonu. Če odstranite clearscan, bodo izbrisani.</string>
+    <string name="understood">V redu</string>
+    <string name="no_scans">Tukaj se prikažejo vaši shranjeni skeni.</string>
+    <string name="scan_letter">Skeniraj pismo</string>
+    <string name="default_app">Odpiraj datoteke PDF s clearscan</string>
+    <string name="scan_gone">Tega skena ni več.</string>
+    <string name="default_steps">Dotaknite se datoteke PDF v kateri koli aplikaciji, na primer v Datotekah ali v e-pošti. Izberite clearscan in nato „Vedno“.</string>
+    <string name="default_is_clearscan">Datoteke PDF se že odpirajo s clearscan. Nekatere aplikacije jih kljub temu prikažejo same, Android na to nima vpliva.</string>
+    <string name="default_other">Trenutno datoteke PDF odpira %1$s. To najprej prekličite v nastavitvah te aplikacije, v razdelku „Privzeto odpiranje“.</string>
+    <string name="default_settings">Odpri nastavitve</string>
+
+    <!-- Filters and order of the pages -->
+    <string name="filter">Filter</string>
+    <string name="filter_is">Filter: %1$s</string>
+    <string name="filter_color">Barvno</string>
+    <string name="filter_gray">Sivine</string>
+    <string name="filter_bw">Črno-belo</string>
+    <string name="filter_none">Izvirnik</string>
+    <string name="filter_all">Za vse strani</string>
+    <string name="filter_preview">Končana stran</string>
+    <string name="page_order">Vrstni red strani</string>
+    <string name="page_title">Stran %1$d</string>
+    <string name="move_forward">Premakni stran %1$d proti začetku</string>
+    <string name="move_back">Premakni stran %1$d proti koncu</string>
+    <string name="retake">Fotografiraj znova</string>
+    <string name="retake_page">Znova fotografiraj stran %1$d</string>
+
+    <!-- Photos from other apps -->
+    <string name="import_photos">Uvozi fotografije</string>
+    <string name="import_progress">Fotografija %1$d od %2$d</string>
+    <string name="import_no_space">Za vse fotografije je premalo prostora. Sprostite nekaj prostora in znova uvozite manjkajoče.</string>
+    <string name="no_photo_app">V tem telefonu ni aplikacije za izbiranje fotografij.</string>
+    <plurals name="import_unreadable">
+        <item quantity="one">%d fotografije ni bilo mogoče odpreti.</item>
+        <item quantity="two">%d fotografij ni bilo mogoče odpreti.</item>
+        <item quantity="few">%d fotografij ni bilo mogoče odpreti.</item>
+        <item quantity="other">%d fotografij ni bilo mogoče odpreti.</item>
+    </plurals>
+
+    <!-- Cloud -->
+    <string name="cloud">Oblak</string>
+    <string name="cloud_hint">Vsak nov sken naloži kot PDF v vaš račun. clearscan datotek ne šifrira, da jih lahko odprejo druge aplikacije.</string>
+    <string name="cloud_none">Na voljo še ni nobene storitve.</string>
+    <string name="cloud_connect">Poveži s storitvijo %1$s</string>
+    <string name="cloud_koofr_access">Koofr lahko omogoči le dostop do vseh vaših datotek. clearscan uporablja samo mapo „clearscan“.</string>
+    <string name="cloud_continue">Naprej</string>
+    <string name="cloud_connected">Povezano: %1$s</string>
+    <string name="cloud_folder">Mapa: %1$s</string>
+    <string name="cloud_signed_out">Povezava je potekla. Znova se prijavite. Čakajoči skeni se nato naložijo.</string>
+    <string name="cloud_sign_in_again">Znova se prijavi</string>
+    <string name="cloud_only_wifi">Nalagaj samo prek omrežja Wi-Fi</string>
+    <string name="cloud_disconnect">Prekini povezavo</string>
+    <string name="cloud_disconnect_title">Želite prekiniti povezavo s storitvijo %1$s?</string>
+    <string name="cloud_disconnect_text">Vaši skeni ostanejo v tem telefonu in v oblaku. Novi skeni se ne nalagajo več.</string>
+    <string name="cloud_disconnect_confirm">Da, prekini</string>
+    <string name="cloud_now_connected">Povezano.</string>
+    <string name="cloud_not_connected">Povezava ni uspela.</string>
+    <string name="upload_to">Naloži v storitev %1$s</string>
+    <string name="upload_again">Znova naloži</string>
+    <string name="upload_waiting">Čaka na nalaganje v storitev %1$s</string>
+    <string name="upload_done">V storitvi %1$s</string>
+    <string name="upload_full">Ni naloženo: prostor v storitvi %1$s je poln</string>
+    <string name="upload_failed">Nalaganje v storitev %1$s ni uspelo</string>
+    <string name="upload_signed_out">Še ni naloženo: znova se prijavite v storitev %1$s</string>
+    <string name="delete_scan_cloud">Datoteka v storitvi %1$s ostane.</string>
+</resources>

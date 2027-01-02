@@ -310,7 +310,7 @@ private fun Entry(label: String, onClick: () -> Unit) = DropdownMenuItem({ Text(
 
 @Composable
 private fun Hint(seen: () -> Unit) = Surface(
-    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), RoundedCornerShape(12.dp), MaterialTheme.colorScheme.secondaryContainer,
+    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), RoundedCornerShape(12.dp), MaterialTheme.colorScheme.tertiaryContainer,
 ) {
     Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
         Text(stringResource(R.string.local_hint), Modifier.padding(end = 8.dp), style = MaterialTheme.typography.bodyMedium)

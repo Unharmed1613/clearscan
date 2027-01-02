@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Word in the suggested file name: "2026-12-19 Letter" -->
+    <string name="letter">List</string>
+
+    <string name="take_photo">Zrób zdjęcie</string>
+    <string name="flash_auto">Lampa błyskowa: automatyczna</string>
+    <string name="flash_on">Lampa błyskowa: włączona</string>
+    <string name="flash_off">Lampa błyskowa: wyłączona</string>
+    <string name="auto_shutter">Automatyczne robienie zdjęć</string>
+    <string name="auto">Auto</string>
+    <plurals name="pages">
+        <item quantity="one">%d strona</item>
+        <item quantity="few">%d strony</item>
+        <item quantity="many">%d stron</item>
+        <item quantity="other">%d strony</item>
+    </plurals>
+    <string name="photo_failed">Nie udało się zrobić zdjęcia. Spróbuj ponownie.</string>
+
+    <string name="permission_title">clearscan potrzebuje aparatu</string>
+    <string name="permission_text">Bez dostępu do aparatu aplikacja nie może fotografować Twoich listów. Zdjęcia pozostają na tym telefonie.</string>
+    <string name="permission_button">Zezwól na dostęp do aparatu</string>
+    <string name="camera_failed_title">Aparat jest niedostępny</string>
+    <string name="camera_failed_text">Być może korzysta z niego inna aplikacja. Zamknij ją i spróbuj ponownie.</string>
+    <string name="try_again">Spróbuj ponownie</string>
+
+    <string name="back">Wróć do aparatu</string>
+    <string name="page_of">Strona %1$d z %2$d</string>
+    <string name="previous_page">Poprzednia strona</string>
+    <string name="next_page">Następna strona</string>
+    <string name="corners_description">Zdjęcie z ramką, którą możesz przeciągać za rogi</string>
+    <string name="corners_hint">Jeśli róg lub bok ramki nie leży dokładnie na krawędzi kartki, przeciągnij go.</string>
+    <string name="no_edge_hint">Nie znaleziono krawędzi kartki. Przeciągnij rogi na list.</string>
+    <string name="crop_a4">A4</string>
+    <string name="crop_free">Dowolny</string>
+    <string name="a4_hint">Przeciągnij róg, aby zmienić rozmiar, lub środek ramki, aby ją przesunąć.</string>
+    <string name="photo_unreadable">Nie można otworzyć tego zdjęcia. Usuń stronę i zrób zdjęcie ponownie.</string>
+    <string name="rotate">Obróć</string>
+    <string name="undo">Cofnij</string>
+    <string name="add_page">+ Strona</string>
+    <string name="save_pdf">Zapisz PDF</string>
+    <string name="delete_page">Usuń stronę</string>
+    <string name="delete_page_question">Usunąć tę stronę?</string>
+    <string name="delete">Usuń</string>
+    <string name="cancel">Anuluj</string>
+
+    <string name="saving_page">Zapisywanie strony %1$d z %2$d</string>
+    <string name="saved">Zapisano PDF</string>
+    <string name="no_space">Za mało miejsca. Zwolnij trochę miejsca i zapisz ponownie. Twój skan nadal tu jest.</string>
+    <string name="save_failed">Nie udało się zapisać pliku PDF. Spróbuj ponownie. Twój skan nadal tu jest.</string>
+    <string name="storage_failed">Nie udało się zapisać zmiany. Zwolnij trochę miejsca i spróbuj ponownie.</string>
+    <string name="no_picker">Na tym telefonie nie ma aplikacji do plików, więc nie ma gdzie zapisać. Włącz aplikację Pliki w ustawieniach systemu.</string>
+
+    <string name="resume_title">Kontynuować ostatni skan?</string>
+    <plurals name="resume_text">
+        <item quantity="one">%d strona nie jest jeszcze zapisana.</item>
+        <item quantity="few">%d strony nie są jeszcze zapisane.</item>
+        <item quantity="many">%d stron nie jest jeszcze zapisanych.</item>
+        <item quantity="other">%d strony nie jest jeszcze zapisane.</item>
+    </plurals>
+    <string name="resume_continue">Kontynuuj</string>
+    <string name="resume_discard">Odrzuć</string>
+
+    <!-- Viewer -->
+    <string name="go_back">Wstecz</string>
+    <string name="more">Więcej</string>
+    <string name="page_number">%1$d / %2$d</string>
+    <string name="go_to_page">Przejdź do strony</string>
+    <string name="page_range">Strona od 1 do %1$d</string>
+    <string name="go">Przejdź</string>
+    <string name="share">Udostępnij</string>
+    <string name="print">Drukuj</string>
+    <string name="print_protected">Android nie może przekazać hasła do drukarki. clearscan nie tworzy niezabezpieczonej kopii tego pliku PDF.</string>
+    <string name="export">Zapisz na telefonie</string>
+    <string name="rename">Zmień nazwę</string>
+    <string name="page_unreadable">Nie można wyświetlić tej strony</string>
+    <string name="open">Otwórz</string>
+    <string name="open_in_other_app">Otwórz w innej aplikacji</string>
+    <string name="password">Hasło</string>
+    <string name="password_text">Ten plik PDF jest chroniony hasłem.</string>
+    <string name="password_wrong">To hasło jest nieprawidłowe.</string>
+    <string name="password_unsupported">Ten plik PDF jest chroniony hasłem. clearscan może go otworzyć dopiero od Androida 15.</string>
+    <string name="pdf_damaged">Ten plik PDF jest uszkodzony i nie można go wyświetlić.</string>
+    <string name="pdf_gone">Ten plik nie jest już dostępny. Otwórz go ponownie z aplikacji, z której pochodzi.</string>
+    <string name="view_no_space">Za mało miejsca, aby otworzyć ten plik PDF. Zwolnij trochę miejsca i spróbuj ponownie.</string>
+    <string name="exported">Zapisano na telefonie</string>
+    <string name="export_no_space">Za mało miejsca. Zwolnij trochę miejsca i spróbuj ponownie.</string>
+    <string name="export_failed">Nie udało się tam zapisać pliku PDF. Spróbuj ponownie lub wybierz inne miejsce.</string>
+    <string name="share_failed">Nie udało się przekazać pliku PDF. Zwolnij trochę miejsca i spróbuj ponownie.</string>
+
+    <!-- Scans -->
+    <string name="save">Zapisz</string>
+    <string name="name">Nazwa</string>
+    <string name="tab_scan">Skanuj</string>
+    <string name="tab_scans">Skany</string>
+    <string name="more_for">Więcej opcji: %1$s</string>
+    <string name="rename_title">Zmień nazwę skanu</string>
+    <string name="delete_scan_title">Usunąć „%1$s”?</string>
+    <string name="delete_scan_text">Skan zostanie usunięty z tego telefonu.</string>
+    <string name="local_hint">Twoje skany są tylko na tym telefonie. Jeśli odinstalujesz clearscan, zostaną usunięte.</string>
+    <string name="understood">OK</string>
+    <string name="no_scans">Tutaj pojawią się Twoje zapisane skany.</string>
+    <string name="scan_letter">Zeskanuj list</string>
+    <string name="default_app">Otwieraj pliki PDF w clearscan</string>
+    <string name="scan_gone">Tego skanu już nie ma.</string>
+    <string name="default_steps">Dotknij pliku PDF w dowolnej aplikacji, na przykład w Plikach lub w e-mailu. Wybierz clearscan, a potem „Zawsze”.</string>
+    <string name="default_is_clearscan">Pliki PDF już otwierają się w clearscan. Niektóre aplikacje nadal wyświetlają je same, Android nie ma na to wpływu.</string>
+    <string name="default_other">Obecnie pliki PDF otwiera %1$s. Najpierw wyłącz to w ustawieniach tej aplikacji, w sekcji „Otwieraj domyślnie”.</string>
+    <string name="default_settings">Otwórz ustawienia</string>
+
+    <!-- Filters and order of the pages -->
+    <string name="filter">Filtr</string>
+    <string name="filter_is">Filtr: %1$s</string>
+    <string name="filter_color">Kolor</string>
+    <string name="filter_gray">Odcienie szarości</string>
+    <string name="filter_bw">Czarno-biały</string>
+    <string name="filter_none">Oryginał</string>
+    <string name="filter_all">Dla wszystkich stron</string>
+    <string name="filter_preview">Gotowa strona</string>
+    <string name="page_order">Kolejność stron</string>
+    <string name="page_title">Strona %1$d</string>
+    <string name="move_forward">Przenieś stronę %1$d do przodu</string>
+    <string name="move_back">Przenieś stronę %1$d do tyłu</string>
+    <string name="retake">Zrób ponownie</string>
+    <string name="retake_page">Zrób ponownie zdjęcie strony %1$d</string>
+
+    <!-- Photos from other apps -->
+    <string name="import_photos">Importuj zdjęcia</string>
+    <string name="import_progress">Zdjęcie %1$d z %2$d</string>
+    <string name="import_no_space">Za mało miejsca na wszystkie zdjęcia. Zwolnij trochę miejsca i ponownie zaimportuj brakujące.</string>
+    <string name="no_photo_app">Na tym telefonie nie ma aplikacji do wybierania zdjęć.</string>
+    <plurals name="import_unreadable">
+        <item quantity="one">Nie udało się otworzyć %d zdjęcia.</item>
+        <item quantity="few">Nie udało się otworzyć %d zdjęć.</item>
+        <item quantity="many">Nie udało się otworzyć %d zdjęć.</item>
+        <item quantity="other">Nie udało się otworzyć %d zdjęcia.</item>
+    </plurals>
+
+    <!-- Cloud -->
+    <string name="cloud">Chmura</string>
+    <string name="cloud_hint">Przesyła każdy nowy skan jako PDF na Twoje własne konto. clearscan nie szyfruje plików, aby inne aplikacje mogły je otwierać.</string>
+    <string name="cloud_none">Żadna usługa nie jest jeszcze dostępna.</string>
+    <string name="cloud_connect">Połącz z %1$s</string>
+    <string name="cloud_koofr_access">Koofr może dać dostęp tylko do wszystkich Twoich plików. clearscan korzysta wyłącznie z folderu „clearscan”.</string>
+    <string name="cloud_continue">Dalej</string>
+    <string name="cloud_connected">Połączono: %1$s</string>
+    <string name="cloud_folder">Folder: %1$s</string>
+    <string name="cloud_signed_out">Połączenie wygasło. Zaloguj się ponownie. Oczekujące skany zostaną potem przesłane.</string>
+    <string name="cloud_sign_in_again">Zaloguj się ponownie</string>
+    <string name="cloud_only_wifi">Przesyłaj tylko przez Wi-Fi</string>
+    <string name="cloud_disconnect">Rozłącz</string>
+    <string name="cloud_disconnect_title">Zakończyć połączenie z %1$s?</string>
+    <string name="cloud_disconnect_text">Twoje skany pozostaną na tym telefonie i w chmurze. Nowe skany nie będą już przesyłane.</string>
+    <string name="cloud_disconnect_confirm">Tak, rozłącz</string>
+    <string name="cloud_now_connected">Połączono.</string>
+    <string name="cloud_not_connected">Nie udało się połączyć.</string>
+    <string name="upload_to">Prześlij do %1$s</string>
+    <string name="upload_again">Prześlij ponownie</string>
+    <string name="upload_waiting">Czeka na przesłanie do %1$s</string>
+    <string name="upload_done">W %1$s</string>
+    <string name="upload_full">Nie przesłano: brak miejsca w %1$s</string>
+    <string name="upload_failed">Nie udało się przesłać do %1$s</string>
+    <string name="upload_signed_out">Jeszcze nie przesłano: zaloguj się ponownie do %1$s</string>
+    <string name="delete_scan_cloud">Plik w %1$s pozostanie.</string>
+</resources>

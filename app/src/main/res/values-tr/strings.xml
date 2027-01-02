@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Word in the suggested file name: "2026-12-19 Letter" -->
+    <string name="letter">Mektup</string>
+
+    <string name="take_photo">Fotoğraf çek</string>
+    <string name="flash_auto">Flaş: otomatik</string>
+    <string name="flash_on">Flaş: açık</string>
+    <string name="flash_off">Flaş: kapalı</string>
+    <string name="auto_shutter">Otomatik çekim</string>
+    <string name="auto">Otomatik</string>
+    <plurals name="pages">
+        <item quantity="one">%d sayfa</item>
+        <item quantity="other">%d sayfa</item>
+    </plurals>
+    <string name="photo_failed">Fotoğraf çekilemedi. Yeniden deneyin.</string>
+
+    <string name="permission_title">clearscan için kamera gerekli</string>
+    <string name="permission_text">Uygulama, kamera erişimi olmadan mektuplarınızın fotoğrafını çekemez. Fotoğraflar bu telefonda kalır.</string>
+    <string name="permission_button">Kamera erişimine izin ver</string>
+    <string name="camera_failed_title">Kamera kullanılamıyor</string>
+    <string name="camera_failed_text">Başka bir uygulama kamerayı kullanıyor olabilir. O uygulamayı kapatıp yeniden deneyin.</string>
+    <string name="try_again">Yeniden dene</string>
+
+    <string name="back">Kameraya dön</string>
+    <string name="page_of">Sayfa %1$d / %2$d</string>
+    <string name="previous_page">Önceki sayfa</string>
+    <string name="next_page">Sonraki sayfa</string>
+    <string name="corners_description">Köşelerinden sürükleyebileceğiniz çerçeveli fotoğraf</string>
+    <string name="corners_hint">Kâğıda tam oturmayan köşeyi veya kenarı sürükleyin.</string>
+    <string name="no_edge_hint">Kâğıdın kenarı bulunamadı. Köşeleri mektubun üzerine sürükleyin.</string>
+    <string name="crop_a4">A4</string>
+    <string name="crop_free">Serbest</string>
+    <string name="a4_hint">Boyutu değiştirmek için bir köşeyi, çerçeveyi taşımak için içini sürükleyin.</string>
+    <string name="photo_unreadable">Bu fotoğraf açılamıyor. Sayfayı silip yeniden çekin.</string>
+    <string name="rotate">Döndür</string>
+    <string name="undo">Geri al</string>
+    <string name="add_page">+ Sayfa</string>
+    <string name="save_pdf">PDF’yi kaydet</string>
+    <string name="delete_page">Sayfayı sil</string>
+    <string name="delete_page_question">Bu sayfa silinsin mi?</string>
+    <string name="delete">Sil</string>
+    <string name="cancel">İptal</string>
+
+    <string name="saving_page">Sayfa kaydediliyor: %1$d / %2$d</string>
+    <string name="saved">PDF kaydedildi</string>
+    <string name="no_space">Yeterli depolama alanı yok. Biraz yer açıp yeniden kaydedin. Taramanız hâlâ burada.</string>
+    <string name="save_failed">PDF kaydedilemedi. Yeniden deneyin. Taramanız hâlâ burada.</string>
+    <string name="storage_failed">Değişiklik kaydedilemedi. Biraz yer açıp yeniden deneyin.</string>
+    <string name="no_picker">Bu telefonda dosya uygulaması yok, bu yüzden kaydedilecek bir yer de yok. Sistem ayarlarından Dosyalar uygulamasını etkinleştirin.</string>
+
+    <string name="resume_title">Son taramaya devam edilsin mi?</string>
+    <plurals name="resume_text">
+        <item quantity="one">%d sayfa henüz kaydedilmedi.</item>
+        <item quantity="other">%d sayfa henüz kaydedilmedi.</item>
+    </plurals>
+    <string name="resume_continue">Devam et</string>
+    <string name="resume_discard">Sil</string>
+
+    <!-- Viewer -->
+    <string name="go_back">Geri</string>
+    <string name="more">Diğer</string>
+    <string name="page_number">%1$d / %2$d</string>
+    <string name="go_to_page">Sayfaya git</string>
+    <string name="page_range">Sayfa: 1 ile %1$d arası</string>
+    <string name="go">Git</string>
+    <string name="share">Paylaş</string>
+    <string name="print">Yazdır</string>
+    <string name="print_protected">Android, parolayı yazıcıya iletemez. clearscan bu PDF’nin korumasız bir kopyasını oluşturmaz.</string>
+    <string name="export">Telefona kaydet</string>
+    <string name="rename">Yeniden adlandır</string>
+    <string name="page_unreadable">Bu sayfa görüntülenemiyor</string>
+    <string name="open">Aç</string>
+    <string name="open_in_other_app">Başka bir uygulamada aç</string>
+    <string name="password">Parola</string>
+    <string name="password_text">Bu PDF parolayla korunuyor.</string>
+    <string name="password_wrong">Bu parola yanlış.</string>
+    <string name="password_unsupported">Bu PDF parolayla korunuyor. clearscan bu dosyayı yalnızca Android 15 ve sonrasında açabilir.</string>
+    <string name="pdf_damaged">Bu PDF hasarlı ve görüntülenemiyor.</string>
+    <string name="pdf_gone">Bu dosyaya artık ulaşılamıyor. Dosyayı geldiği uygulamadan yeniden açın.</string>
+    <string name="view_no_space">Bu PDF’yi açmak için yeterli depolama alanı yok. Biraz yer açıp yeniden deneyin.</string>
+    <string name="exported">Telefona kaydedildi</string>
+    <string name="export_no_space">Yeterli depolama alanı yok. Biraz yer açıp yeniden deneyin.</string>
+    <string name="export_failed">PDF oraya kaydedilemedi. Yeniden deneyin veya başka bir konum seçin.</string>
+    <string name="share_failed">PDF paylaşılamadı. Biraz yer açıp yeniden deneyin.</string>
+
+    <!-- Scans -->
+    <string name="save">Kaydet</string>
+    <string name="name">Ad</string>
+    <string name="tab_scan">Tara</string>
+    <string name="tab_scans">Taramalar</string>
+    <string name="more_for">Diğer seçenekler: %1$s</string>
+    <string name="rename_title">Taramayı yeniden adlandır</string>
+    <string name="delete_scan_title">“%1$s” silinsin mi?</string>
+    <string name="delete_scan_text">Tarama bu telefondan kaldırılacak.</string>
+    <string name="local_hint">Taramalarınız yalnızca bu telefonda. clearscan uygulamasını kaldırırsanız silinirler.</string>
+    <string name="understood">Anladım</string>
+    <string name="no_scans">Kaydettiğiniz taramalar burada görünür.</string>
+    <string name="scan_letter">Mektup tara</string>
+    <string name="default_app">PDF’leri clearscan ile aç</string>
+    <string name="scan_gone">Bu tarama artık yok.</string>
+    <string name="default_steps">Herhangi bir uygulamada, örneğin Dosyalar’da veya bir e-postada bir PDF’ye dokunun. clearscan uygulamasını, ardından “Her zaman” seçeneğini seçin.</string>
+    <string name="default_is_clearscan">PDF’ler zaten clearscan ile açılıyor. Bazı uygulamalar PDF’leri yine de kendileri gösterir, Android bunu değiştiremez.</string>
+    <string name="default_other">Şu anda PDF’ler %1$s ile açılıyor. Önce o uygulamanın ayarlarında, “Varsayılan olarak aç” bölümünde bunu kaldırın.</string>
+    <string name="default_settings">Ayarları aç</string>
+
+    <!-- Filters and order of the pages -->
+    <string name="filter">Filtre</string>
+    <string name="filter_is">Filtre: %1$s</string>
+    <string name="filter_color">Renkli</string>
+    <string name="filter_gray">Gri tonlama</string>
+    <string name="filter_bw">Siyah beyaz</string>
+    <string name="filter_none">Orijinal</string>
+    <string name="filter_all">Tüm sayfalar için</string>
+    <string name="filter_preview">Sayfanın son hâli</string>
+    <string name="page_order">Sayfa sırası</string>
+    <string name="page_title">Sayfa %1$d</string>
+    <string name="move_forward">%1$d. sayfayı öne taşı</string>
+    <string name="move_back">%1$d. sayfayı arkaya taşı</string>
+    <string name="retake">Yeniden çek</string>
+    <string name="retake_page">%1$d. sayfayı yeniden çek</string>
+
+    <!-- Photos from other apps -->
+    <string name="import_photos">Fotoğrafları içe aktar</string>
+    <string name="import_progress">Fotoğraf %1$d / %2$d</string>
+    <string name="import_no_space">Tüm fotoğraflar için yeterli depolama alanı yok. Biraz yer açıp eksik olanları yeniden içe aktarın.</string>
+    <string name="no_photo_app">Bu telefonda fotoğraf seçebileceğiniz bir uygulama yok.</string>
+    <plurals name="import_unreadable">
+        <item quantity="one">%d fotoğraf açılamadı.</item>
+        <item quantity="other">%d fotoğraf açılamadı.</item>
+    </plurals>
+
+    <!-- Cloud -->
+    <string name="cloud">Bulut</string>
+    <string name="cloud_hint">Her yeni taramayı PDF olarak kendi hesabınıza yükler. Diğer uygulamalar açabilsin diye clearscan dosyaları şifrelemez.</string>
+    <string name="cloud_none">Henüz kullanılabilir bir hizmet yok.</string>
+    <string name="cloud_connect">%1$s hesabını bağla</string>
+    <string name="cloud_koofr_access">Koofr yalnızca tüm dosyalarınıza erişim verebilir. clearscan sadece “clearscan” klasörünü kullanır.</string>
+    <string name="cloud_continue">Devam</string>
+    <string name="cloud_connected">Bağlı: %1$s</string>
+    <string name="cloud_folder">Klasör: %1$s</string>
+    <string name="cloud_signed_out">Bağlantının süresi doldu. Yeniden oturum açın. Bekleyen taramalar ardından yüklenir.</string>
+    <string name="cloud_sign_in_again">Yeniden oturum aç</string>
+    <string name="cloud_only_wifi">Yalnızca Wi-Fi ile yükle</string>
+    <string name="cloud_disconnect">Bağlantıyı kes</string>
+    <string name="cloud_disconnect_title">%1$s bağlantısı kesilsin mi?</string>
+    <string name="cloud_disconnect_text">Taramalarınız bu telefonda ve bulutta kalır. Yeni taramalar artık yüklenmez.</string>
+    <string name="cloud_disconnect_confirm">Evet, kes</string>
+    <string name="cloud_now_connected">Bağlantı kuruldu.</string>
+    <string name="cloud_not_connected">Bağlantı kurulamadı.</string>
+    <string name="upload_to">%1$s hesabına yükle</string>
+    <string name="upload_again">Yeniden yükle</string>
+    <string name="upload_waiting">%1$s hesabına yüklenmeyi bekliyor</string>
+    <string name="upload_done">%1$s hesabında</string>
+    <string name="upload_full">Yüklenmedi: %1$s depolama alanı dolu</string>
+    <string name="upload_failed">%1$s hesabına yüklenemedi</string>
+    <string name="upload_signed_out">Henüz yüklenmedi: %1$s hesabında yeniden oturum açın</string>
+    <string name="delete_scan_cloud">%1$s hesabındaki dosya kalır.</string>
+</resources>

@@ -3,7 +3,6 @@ package eu.clearscan.app.info
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.RawRes
-import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -59,11 +58,7 @@ data class InfoApp(
     /** Language folders of the app's website, English is "en". */
     val websiteLanguages: Set<String>,
     val libraries: List<InfoLibrary>,
-    /** Legal pages only this app has, for example its terms. */
-    val extraLegal: List<InfoLink> = emptyList(),
 )
-
-data class InfoLink(@param:StringRes val label: Int, val url: String)
 
 /** A library or data source, and the license it comes under. */
 data class InfoLibrary(val name: String, val license: InfoLicense)
@@ -132,7 +127,7 @@ private fun MainPage(
         Heading(stringResource(R.string.info_page_legal))
         LinkRow(stringResource(R.string.info_page_privacy), links.privacy)
         LinkRow(stringResource(R.string.info_page_imprint), links.imprint)
-        app.extraLegal.forEach { LinkRow(stringResource(it.label), it.url) }
+        LinkRow(stringResource(R.string.info_page_terms), links.terms)
         Heading(stringResource(R.string.info_page_license))
         Paragraph(stringResource(R.string.info_page_license_text))
         LinkRow(stringResource(R.string.info_page_source), links.source)
@@ -247,7 +242,7 @@ private fun PageRow(label: String, @DrawableRes icon: Int, onClick: () -> Unit) 
     }
 }
 
-/** The browser opens the page, so the app itself loads nothing. Without a browser nothing happens. */
+/** The browser opens the page, so the app needs no internet permission. Without a browser nothing happens. */
 @Composable
 private fun rememberOpen(url: String): () -> Unit {
     val handler = LocalUriHandler.current
